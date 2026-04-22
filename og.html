@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OG Image · meudr.ai · gerador</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== UI da página geradora ============================== */
+    :root {
+      --bg-primary:    #FAFAF7;
+      --bg-secondary:  #F2F1EC;
+      --ink-primary:   #18181B;
+      --ink-secondary: #52525B;
+      --ink-tertiary:  #A1A1AA;
+      --accent:        #2D5A87;
+      --accent-soft:   #E8F0F7;
+      --border-soft:   rgba(24,24,27,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #2a2a2c;
+      color: #fafafa;
+      min-height: 100vh;
+      padding: 40px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; padding-bottom: 8px; }
+    .toolbar h1 { font-family: 'Instrument Serif', serif; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; margin-right: 16px; }
+    .toolbar h1 i { color: #6FA3D2; }
+    .toolbar p { font-size: 13px; color: rgba(255,255,255,0.6); max-width: 480px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; background: white; color: #18181B; border: none; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform 200ms; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn--variant { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.2); }
+    .stage { background: repeating-conic-gradient(rgba(255,255,255,0.03) 0% 25%, transparent 0% 50%); background-size: 16px 16px; padding: 24px; border-radius: 8px; max-width: 100%; overflow: auto; }
+    .stage-meta { display: flex; justify-content: space-between; max-width: 1248px; margin: 0 auto 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.04em; }
+
+    /* ====================================================================
+       O CANVAS DA OG — exatamente 1200×630
+       ==================================================================== */
+    .og {
+      width: 1200px;
+      height: 630px;
+      position: relative;
+      background: var(--bg-primary);
+      color: var(--ink-primary);
+      overflow: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .og__bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 50% 60% at 88% 30%, var(--accent-soft) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 35% at 12% 75%, rgba(232, 240, 247, 0.5) 0%, transparent 70%);
+    }
+
+    /* Layout: esquerda (texto+compliance) | direita (iPhone) */
+    .og__grid {
+      position: absolute;
+      inset: 56px 72px 56px 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 40px;
+      align-items: stretch;
+      z-index: 2;
+    }
+
+    /* ===== Coluna esquerda ===== */
+    .og__left {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .og__brand {
+      font-family: 'Instrument Serif', serif;
+      font-size: 32px;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1;
+    }
+    .og__brand i { color: var(--accent); }
+
+    .og__copy {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 0;
+    }
+    .og__eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 22px;
+    }
+    .og__h1 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 78px;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+    .og__h1 em { font-style: italic; color: var(--accent); }
+
+    .og__compliance {
+      padding-top: 22px;
+      border-top: 1px solid var(--border-soft);
+      max-width: 540px;
+    }
+    .og__compliance-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .og__compliance-text {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    /* ===== Coluna direita: iPhone CSS-buildado (mesmo da v3 da LP) ===== */
+    .og__right {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .iphone {
+      position: relative;
+      width: 280px;
+      height: 607px; /* 9:19.5 */
+      background: linear-gradient(135deg, #2c2c2e 0%, #1c1c1e 45%, #0e0e10 100%);
+      border-radius: 44px;
+      padding: 8px;
+      box-shadow:
+        0 35px 70px -20px rgba(20, 20, 28, 0.4),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1.5px 0 rgba(0, 0, 0, 0.45),
+        inset  1.5px 0 0 rgba(255, 255, 255, 0.06),
+        inset -1.5px 0 0 rgba(0, 0, 0, 0.30);
+      transform: rotate(2deg);
+    }
+    .iphone__frame {
+      position: absolute;
+      inset: 0;
+      border-radius: 44px;
+      pointer-events: none;
+      background: linear-gradient(155deg,
+        transparent 0%, transparent 42%,
+        rgba(255,255,255,0.05) 46%,
+        rgba(255,255,255,0.12) 50%,
+        rgba(255,255,255,0.05) 54%,
+        transparent 58%, transparent 100%
+      );
+      mix-blend-mode: screen;
+      z-index: 1;
+    }
+    .iphone__island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88px;
+      height: 28px;
+      background: #000;
+      border-radius: 17px;
+      z-index: 5;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), inset 0 1.5px 2px rgba(0,0,0,0.6);
+    }
+    .iphone__island::after {
+      content: "";
+      position: absolute;
+      right: 8px; top: 50%;
+      transform: translateY(-50%);
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1a1a22 0%, #050507 65%);
+    }
+    .iphone__screen {
+      width: 100%;
+      height: 100%;
+      background: #ECE5DD;
+      border-radius: 38px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .iphone__statusbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px 0;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 4;
+      letter-spacing: -0.01em;
+    }
+    .sb-icons { display: inline-flex; gap: 5px; align-items: center; }
+    .sb-icons svg { display: block; }
+    .sb-bat {
+      width: 22px; height: 11px;
+      border: 1px solid white;
+      border-radius: 3px;
+      position: relative;
+      padding: 1.5px;
+    }
+    .sb-bat::after {
+      content: "";
+      position: absolute;
+      right: -3px; top: 50%;
+      transform: translateY(-50%);
+      width: 2px; height: 5px;
+      background: white;
+      border-radius: 0 1px 1px 0;
+    }
+    .sb-bat::before {
+      content: "";
+      display: block;
+      width: 80%; height: 100%;
+      background: white;
+      border-radius: 1px;
+    }
+
+    .wa-header {
+      background: #075E54;
+      color: white;
+      padding: 56px 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .wa-header__back { font-size: 18px; opacity: 0.85; width: 12px; }
+    .wa-header__avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4A7C59, #2D5A87);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 12px; font-weight: 600;
+      flex-shrink: 0;
+    }
+    .wa-header__name {
+      font-size: 13px; font-weight: 600;
+      line-height: 1.2;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .wa-header__name .verified {
+      width: 12px; height: 12px;
+      background: #4FC3F7;
+      border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 8px; color: white; font-weight: 700;
+    }
+    .wa-header__status {
+      font-size: 10px;
+      opacity: 0.8;
+      margin-top: 1px;
+    }
+
+    .wa-body {
+      flex: 1;
+      padding: 14px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .wa-day {
+      align-self: center;
+      background: rgba(225, 245, 254, 0.85);
+      color: #5C6B73;
+      font-size: 9px;
+      padding: 3px 9px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .wa-msg {
+      max-width: 80%;
+      padding: 6px 9px 5px;
+      border-radius: 7px;
+      font-size: 11px;
+      line-height: 1.35;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.07);
+    }
+    .wa-msg--in {
+      align-self: flex-start;
+      background: white;
+      color: #303030;
+      border-top-left-radius: 1px;
+    }
+    .wa-msg--out {
+      align-self: flex-end;
+      background: #DCF8C6;
+      color: #303030;
+      border-top-right-radius: 1px;
+    }
+    .wa-msg--doctor {
+      align-self: flex-start;
+      background: #FFF6E0;
+      color: #303030;
+      border-top-left-radius: 1px;
+      border-left: 2px solid #C9A04C;
+    }
+    .wa-msg__sender {
+      font-size: 9px;
+      font-weight: 600;
+      color: #2D5A87;
+      display: block;
+      margin-bottom: 1px;
+    }
+    .wa-msg--doctor .wa-msg__sender { color: #C9A04C; }
+
+    .wa-input {
+      background: #ECE5DD;
+      padding: 8px 12px 12px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .wa-input__field {
+      flex: 1;
+      background: white;
+      border-radius: 18px;
+      padding: 7px 12px;
+      font-size: 11px;
+      color: #999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .wa-input__field::before { content: "😊"; font-size: 13px; }
+    .wa-input__send {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #075E54;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wa-input__send svg { width: 13px; height: 13px; color: white; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <h1>meudr<i>.ai</i> · OG image</h1>
+    <p>Renderiza 1200×630 (qualidade retina 2400×1260). Clique em "Baixar og.png" — o arquivo cai em Downloads, depois você sobe ele em <code>/site/og.png</code>.</p>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" id="downloadBtn">Baixar og.png <span aria-hidden="true">↓</span></button>
+    <button class="btn btn--variant" id="copyHtmlBtn">Copiar HTML inline</button>
+  </div>
+
+  <div class="stage-meta">
+    <span>preview · 1200 × 630</span>
+    <span>Open Graph / og:image</span>
+  </div>
+
+  <div class="stage">
+    <div class="og" id="ogCanvas">
+
+      <div class="og__bg"></div>
+
+      <div class="og__grid">
+        <!-- ===== ESQUERDA ===== -->
+        <div class="og__left">
+          <div class="og__brand">meudr<i>.ai</i></div>
+
+          <div class="og__copy">
+            <div class="og__eyebrow">Continuidade clínica</div>
+            <h1 class="og__h1">
+              O cuidado clínico<br>
+              não termina<br>
+              <em>na consulta.</em>
+            </h1>
+          </div>
+
+          <div class="og__compliance">
+            <div class="og__compliance-line">CFM 2.454/2026 · LGPD Art. 11</div>
+            <div class="og__compliance-text">
+              Conduzido por IA. Supervisionado por médicos.
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== DIREITA: iPhone CSS-buildado ===== -->
+        <div class="og__right">
+          <div class="iphone">
+            <div class="iphone__frame"></div>
+            <div class="iphone__island"></div>
+
+            <div class="iphone__screen">
+              <div class="iphone__statusbar">
+                <span>9:41</span>
+                <span class="sb-icons">
+                  <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.5" y="5" width="3" height="6" rx="0.7"/><rect x="9" y="2" width="3" height="9" rx="0.7"/><rect x="13.5" y="0" width="3" height="11" rx="0.7"/></svg>
+                  <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 10.4c.6 0 1.1-.5 1.1-1.1s-.5-1.1-1.1-1.1-1.1.5-1.1 1.1.5 1.1 1.1 1.1z"/><path d="M4.7 7.2c1.6-1.4 4-1.4 5.6 0l-1 1.1c-1-.9-2.6-.9-3.6 0l-1-1.1z"/><path d="M2.2 4.7C5.2 2 9.8 2 12.8 4.7l-1 1.1C9.4 3.7 5.6 3.7 3.2 5.8l-1-1.1z"/><path d="M0 2.4C4.2-1.3 10.8-1.3 15 2.4l-1 1.2C10.4.3 4.6.3 1 3.6L0 2.4z"/></svg>
+                  <span class="sb-bat"></span>
+                </span>
+              </div>
+
+              <div class="wa-header">
+                <div class="wa-header__back">‹</div>
+                <div class="wa-header__avatar">CL</div>
+                <div>
+                  <div class="wa-header__name">
+                    Clara · Allevia
+                    <span class="verified">✓</span>
+                  </div>
+                  <div class="wa-header__status">online · IA clínica</div>
+                </div>
+              </div>
+
+              <div class="wa-body">
+                <div class="wa-day">HOJE · 07:00</div>
+                <div class="wa-msg wa-msg--in">
+                  <span class="wa-msg__sender">Clara</span>
+                  Bom dia, Mariana. Como você dormiu hoje?
+                </div>
+                <div class="wa-msg wa-msg--out">Dormi mal, dor 7</div>
+                <div class="wa-msg wa-msg--in">
+                  <span class="wa-msg__sender">Clara</span>
+                  Vou avisar a Dra. Júlia agora.
+                </div>
+                <div class="wa-msg wa-msg--doctor">
+                  <span class="wa-msg__sender">Dra. Júlia</span>
+                  Mariana, vamos antecipar o retorno.
+                </div>
+              </div>
+
+              <div class="wa-input">
+                <div class="wa-input__field">Mensagem</div>
+                <div class="wa-input__send">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyHtmlBtn');
+    const canvas = document.getElementById('ogCanvas');
+
+    async function ensureFontsReady() {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    }
+
+    downloadBtn.addEventListener('click', async () => {
+      const original = downloadBtn.innerHTML;
+      downloadBtn.innerHTML = 'Renderizando...';
+      downloadBtn.disabled = true;
+
+      try {
+        await ensureFontsReady();
+        await new Promise(r => setTimeout(r, 250));
+
+        const result = await html2canvas(canvas, {
+          width: 1200,
+          height: 630,
+          scale: 2,
+          backgroundColor: '#FAFAF7',
+          useCORS: true,
+          logging: false,
+        });
+
+        const link = document.createElement('a');
+        link.download = 'og.png';
+        link.href = result.toDataURL('image/png');
+        link.click();
+
+        downloadBtn.innerHTML = '✓ Baixado!';
+        setTimeout(() => {
+          downloadBtn.innerHTML = original;
+          downloadBtn.disabled = false;
+        }, 1800);
+      } catch (err) {
+        console.error(err);
+        alert('Erro ao gerar a imagem. Recarregue a página e tente novamente.');
+        downloadBtn.innerHTML = original;
+        downloadBtn.disabled = false;
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(canvas.outerHTML);
+        copyBtn.textContent = '✓ Copiado!';
+        setTimeout(() => copyBtn.textContent = 'Copiar HTML inline', 1500);
+      } catch {
+        alert('Não foi possível copiar. Use "Baixar og.png" para a imagem.');
+      }
+    });
+  </script>
+</body>
+</html>

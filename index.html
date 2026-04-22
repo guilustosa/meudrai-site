@@ -1,0 +1,4161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAFAF7" />
+
+  <title>MeuDr.ai — Continuidade clínica para clínicas premium</title>
+  <meta name="description" content="MeuDr.ai é a infraestrutura que mantém sua clínica presente na vida do paciente entre consultas. IA conduzida, médico supervisionando. CFM 2.454/2026." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="MeuDr.ai — A continuidade é o próximo padrão da medicina" />
+  <meta property="og:description" content="Acompanhamento clínico contínuo via WhatsApp, conduzido por IA, supervisionado por médicos." />
+  <meta property="og:image" content="https://meudr.ai/og.png" />
+  <meta property="og:url" content="https://meudr.ai" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MeuDr.ai — A continuidade é o próximo padrão da medicina" />
+  <meta name="twitter:description" content="Acompanhamento clínico contínuo via WhatsApp, conduzido por IA, supervisionado por médicos." />
+  <meta name="twitter:image" content="https://meudr.ai/og.png" />
+
+  <link rel="canonical" href="https://meudr.ai" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181B'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23FAFAF7' font-style='italic'%3Em%3C/text%3E%3C/svg%3E" />
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      /* Cores */
+      --bg-primary:       #FAFAF7;
+      --bg-secondary:     #F2F1EC;
+      --bg-dark:          #0A0A0B;
+      --ink-primary:      #18181B;
+      --ink-secondary:    #52525B;
+      --ink-tertiary:     #A1A1AA;
+      --accent-primary:   #2D5A87;
+      --accent-soft:      #E8F0F7;
+      --clinical-green:   #4A7C59;
+      --clinical-amber:   #C9A04C;
+      --clinical-red:     #B85450;
+      --border-soft:      rgba(24,24,27,0.08);
+      --border-medium:    rgba(24,24,27,0.12);
+
+      /* Tipografia */
+      --font-display: 'Instrument Serif', 'New York', Georgia, serif;
+      --font-text:    'Inter', -apple-system, 'SF Pro Text', system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', 'SF Mono', monospace;
+
+      /* Easing */
+      --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth:    cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-emphatic:  cubic-bezier(0.83, 0, 0.17, 1);
+
+      /* Layout */
+      --container-max:  1280px;
+      --pad-x:          clamp(20px, 4vw, 64px);
+      --pad-y:          clamp(80px, 12vh, 180px);
+      --pad-y-lg:       clamp(120px, 18vh, 220px);
+    }
+
+    /* =========================================================================
+       2. RESET / BASE
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: auto; /* Lenis cuida do smooth scroll */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-family: var(--font-text);
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--ink-primary);
+      background: var(--bg-primary);
+      overflow-x: hidden;
+      font-feature-settings: 'cv11','ss01','ss03';
+    }
+
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    ::selection { background: var(--ink-primary); color: var(--bg-primary); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute; left: -9999px; top: 1rem;
+      background: var(--ink-primary); color: var(--bg-primary);
+      padding: 0.75rem 1rem; border-radius: 6px; z-index: 1000;
+      font-size: 14px; font-weight: 500;
+    }
+    .skip-link:focus { left: 1rem; }
+
+    /* Foco visível padrão */
+    :focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* =========================================================================
+       3. TIPOGRAFIA
+       ========================================================================= */
+    .eyebrow {
+      font-family: var(--font-text);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 28px;
+      display: inline-block;
+    }
+    .eyebrow--accent { color: var(--accent-primary); }
+
+    .h1 {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 9vw, 128px);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--ink-primary);
+    }
+    .h1 em { font-style: italic; color: var(--accent-primary); }
+
+    .h2 {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5.5vw, 72px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+    .h2 em { font-style: italic; color: var(--accent-primary); }
+
+    .h3 {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.5vw, 36px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      font-size: clamp(17px, 1.4vw, 19px);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+    }
+
+    .body { font-size: 17px; line-height: 1.6; color: var(--ink-secondary); }
+    .body--small { font-size: 15px; line-height: 1.55; }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--ink-tertiary);
+    }
+
+    /* =========================================================================
+       4. CONTAINER / GRID
+       ========================================================================= */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+    }
+
+    .section {
+      padding-top: var(--pad-y);
+      padding-bottom: var(--pad-y);
+      position: relative;
+    }
+    .section--alt { background: var(--bg-secondary); }
+    .section--dark { background: var(--bg-dark); color: var(--bg-primary); }
+    .section--dark .h2,
+    .section--dark .h1 { color: var(--bg-primary); }
+    .section--dark .lead { color: rgba(250,250,247,0.72); }
+
+    /* =========================================================================
+       5. NAV
+       ========================================================================= */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      transition: background-color 320ms var(--ease-smooth),
+                  border-color 320ms var(--ease-smooth),
+                  backdrop-filter 320ms var(--ease-smooth);
+      border-bottom: 1px solid transparent;
+    }
+    .nav--scrolled {
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-bottom-color: var(--border-soft);
+    }
+    .nav__inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 18px var(--pad-x);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .nav__logo {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--ink-primary);
+    }
+    .nav__logo i { font-style: italic; color: var(--accent-primary); margin-left: 1px; }
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav__links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: color 200ms var(--ease-smooth);
+    }
+    .nav__links a:hover { color: var(--ink-primary); }
+    .nav__toggle {
+      display: none;
+      width: 40px; height: 40px;
+      align-items: center; justify-content: center;
+      flex-direction: column; gap: 5px;
+    }
+    .nav__toggle span {
+      display: block; width: 22px; height: 1.5px;
+      background: var(--ink-primary);
+      transition: transform 280ms var(--ease-smooth), opacity 200ms;
+    }
+    .nav__toggle.is-open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav__toggle.is-open span:nth-child(2) { opacity: 0; }
+    .nav__toggle.is-open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .nav__drawer {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 99;
+      padding: 100px var(--pad-x) 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0; pointer-events: none;
+      transform: translateY(-12px);
+      transition: opacity 280ms, transform 320ms var(--ease-smooth);
+    }
+    .nav__drawer.is-open { opacity: 1; pointer-events: auto; transform: none; }
+    .nav__drawer a {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 32px;
+      letter-spacing: -0.02em;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--ink-primary);
+    }
+    .nav__drawer .btn { margin-top: 28px; align-self: flex-start; }
+
+    /* =========================================================================
+       6. BOTÕES
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      transition: transform 220ms var(--ease-smooth),
+                  background-color 220ms,
+                  color 220ms,
+                  box-shadow 220ms;
+      will-change: transform;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn--primary {
+      background: var(--ink-primary);
+      color: var(--bg-primary);
+    }
+    .btn--primary:hover { background: #000; }
+
+    .btn--secondary {
+      color: var(--ink-primary);
+      padding: 14px 18px;
+      background: transparent;
+    }
+    .btn--secondary:hover { color: var(--accent-primary); }
+    .btn--secondary .arrow {
+      transition: transform 220ms var(--ease-smooth);
+    }
+    .btn--secondary:hover .arrow { transform: translateX(3px); }
+
+    .btn--invert {
+      background: var(--bg-primary);
+      color: var(--ink-primary);
+    }
+    .btn--invert:hover { background: white; }
+
+    .btn--small { padding: 11px 18px; font-size: 13px; }
+
+    /* =========================================================================
+       7. HERO
+       ========================================================================= */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      padding-top: 140px;
+      padding-bottom: var(--pad-y);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 85% 25%, var(--accent-soft) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 15% 80%, rgba(232, 240, 247, 0.5) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 30% at 60% 90%, rgba(74, 124, 89, 0.06) 0%, transparent 60%);
+      filter: blur(20px);
+      opacity: 0.9;
+    }
+    .hero__inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: clamp(40px, 6vw, 96px);
+      align-items: center;
+    }
+    .hero__copy { max-width: 720px; }
+    .hero__h1 {
+      margin-bottom: 32px;
+    }
+    /* As linhas do H1 ganham clip-path animado */
+    .reveal-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.05em;
+    }
+    .reveal-line__inner {
+      display: block;
+      transform: translateY(110%);
+      transition: transform 1s var(--ease-cinematic);
+    }
+    .is-revealed .reveal-line__inner { transform: translateY(0); }
+
+    .hero__sub {
+      max-width: 52ch;
+      margin-bottom: 40px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 800ms var(--ease-smooth) 1.0s,
+                  transform 800ms var(--ease-smooth) 1.0s;
+    }
+    .hero.is-revealed .hero__sub { opacity: 1; transform: none; }
+
+    .hero__cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 800ms var(--ease-smooth) 1.2s,
+                  transform 800ms var(--ease-smooth) 1.2s;
+    }
+    .hero.is-revealed .hero__cta { opacity: 1; transform: none; }
+
+    .hero__mockup {
+      opacity: 0;
+      transform: translateX(40px) scale(0.96);
+      transition: opacity 1.2s var(--ease-cinematic) 0.6s,
+                  transform 1.2s var(--ease-cinematic) 0.6s;
+    }
+    .hero.is-revealed .hero__mockup { opacity: 1; transform: none; }
+
+    /* =========================================================================
+       8. iPHONE MOCKUP — iPhone 15/16 Pro (titânio + Dynamic Island)
+       ========================================================================= */
+
+    /* Wrapper "segurando" — gerencia perspectiva + breathing humano */
+    .iphone-hold {
+      position: relative;
+      display: inline-block;
+      perspective: 1600px;
+      perspective-origin: 50% 60%;
+      max-width: 100%;
+      animation: holdBreathing 6.4s ease-in-out infinite;
+      transform-origin: 50% 80%; /* pivot mais perto da "mão" */
+    }
+    @keyframes holdBreathing {
+      0%, 100% { transform: translateY(0) rotateZ(0deg); }
+      50%      { transform: translateY(-3px) rotateZ(0.35deg); }
+    }
+    /* Sombra orgânica simulando "mão direita segurando" */
+    .iphone-hold::after {
+      content: "";
+      position: absolute;
+      bottom: -22px;
+      right: -8%;
+      left: 28%;
+      height: 70px;
+      background: radial-gradient(
+        ellipse at 35% center,
+        rgba(20, 20, 28, 0.30) 0%,
+        rgba(20, 20, 28, 0.12) 40%,
+        transparent 75%
+      );
+      filter: blur(22px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Frame do iPhone — titanium */
+    .iphone {
+      position: relative;
+      width: clamp(280px, 26vw, 330px);
+      aspect-ratio: 9 / 19.5;
+      flex-shrink: 0;
+      margin: 0 auto;
+
+      background:
+        linear-gradient(135deg, #2a2a2c 0%, #1c1c1e 45%, #0e0e10 100%);
+      border-radius: 50px;
+      padding: 8px;
+
+      box-shadow:
+        /* Sombras ambientes externas */
+        0 60px 110px -30px rgba(20, 20, 28, 0.40),
+        0 35px 65px  -30px rgba(20, 20, 28, 0.28),
+        /* Reflexo no topo do frame (luz vinda de cima) */
+        inset 0  1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1.5px 0 rgba(0, 0, 0, 0.40),
+        inset  1.5px 0 0 rgba(255, 255, 255, 0.06),
+        inset -1.5px 0 0 rgba(0, 0, 0, 0.30);
+
+      /* Tilt base "segurado pela mão direita" */
+      transform: rotateY(-7deg) rotateX(2.5deg);
+      transform-style: preserve-3d;
+      transition: transform 700ms var(--ease-cinematic);
+      will-change: transform;
+    }
+
+    /* Highlight do frame — simula reflexo de luz no titânio */
+    .iphone__frame {
+      position: absolute;
+      inset: 0;
+      border-radius: 50px;
+      pointer-events: none;
+      background: linear-gradient(155deg,
+        transparent 0%,
+        transparent 42%,
+        rgba(255,255,255,0.04) 46%,
+        rgba(255,255,255,0.10) 50%,
+        rgba(255,255,255,0.04) 54%,
+        transparent 58%,
+        transparent 100%
+      );
+      z-index: 1;
+      mix-blend-mode: screen;
+    }
+
+    /* Dynamic Island (substitui notch antigo) */
+    .iphone__island {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 30px;
+      background: #000;
+      border-radius: 18px;
+      z-index: 5;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.05),
+        inset 0 1.5px 2px rgba(0,0,0,0.6);
+    }
+    .iphone__island::after {
+      /* "Câmera" sutil dentro do island */
+      content: "";
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1a1a22 0%, #050507 60%);
+      box-shadow: inset 0 0 1px rgba(80, 100, 120, 0.4);
+    }
+
+    /* ---- Botões laterais (iPhone 15/16 Pro) ---------------------------- */
+    .iphone__buttons {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .btn-side {
+      position: absolute;
+      background: linear-gradient(
+        180deg,
+        rgba(58, 58, 60, 1)  0%,
+        rgba(36, 36, 38, 1)  20%,
+        rgba(26, 26, 28, 1)  50%,
+        rgba(36, 36, 38, 1)  80%,
+        rgba(58, 58, 60, 1)  100%
+      );
+      border-radius: 1.5px;
+    }
+    /* Lado esquerdo: action button + volume up + volume down */
+    .btn-side--left {
+      left: -2.5px;
+      width: 3px;
+      box-shadow:
+        -1px 0 2px rgba(0, 0, 0, 0.45),
+        inset 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+    /* Lado direito: power/side button (e câmera control no 16 Pro) */
+    .btn-side--right {
+      right: -2.5px;
+      width: 3px;
+      box-shadow:
+        1px 0 2px rgba(0, 0, 0, 0.45),
+        inset -1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+    /* Action Button — pequeno, no topo da lateral esquerda */
+    .btn-action {
+      top: 13.5%;
+      height: 4%;
+    }
+    /* Volume Up — pílula maior */
+    .btn-vol-up {
+      top: 20%;
+      height: 7.5%;
+    }
+    /* Volume Down — pílula maior */
+    .btn-vol-down {
+      top: 28.8%;
+      height: 7.5%;
+    }
+    /* Power / Side Button — pílula longa na direita */
+    .btn-power {
+      top: 21%;
+      height: 11%;
+    }
+    /* Camera Control (iPhone 16 Pro) — sutil, mais embaixo na direita */
+    .btn-camera {
+      top: 36%;
+      height: 5%;
+      opacity: 0.85; /* sutil — quase um detalhe */
+    }
+
+    /* Tela do iPhone */
+    .iphone__screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 44px;
+      overflow: hidden;
+      background: #ECE5DD; /* WhatsApp bg */
+      display: flex;
+      flex-direction: column;
+      min-height: 0; /* CRITICAL: evita o screen crescer com conteúdo */
+    }
+    .iphone__screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 25% 20%, rgba(0,0,0,0.012) 1px, transparent 2px),
+        radial-gradient(circle at 75% 60%, rgba(0,0,0,0.012) 1px, transparent 2px);
+      background-size: 22px 22px, 30px 30px;
+      pointer-events: none;
+    }
+
+    /* === Mão SVG: DESABILITADA — substituída por foto real do iPhone === */
+    .iphone-hand { display: none !important; }
+
+    /* ====================================================================
+       iPHONE BASEADO EM FOTO REAL (substitui o iPhone CSS-buildado)
+       ==================================================================== */
+    .iphone-photo {
+      position: relative;
+      width: clamp(290px, 28vw, 350px);
+      margin: 0 auto;
+      display: block;
+      filter: drop-shadow(0 30px 50px rgba(20, 15, 10, 0.28));
+      transform: rotateY(-7deg) rotateX(2.5deg);
+      transform-style: preserve-3d;
+      transition: transform 700ms var(--ease-cinematic);
+      will-change: transform;
+    }
+    .iphone-photo__device {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    /* Overlay cobrindo a área de tela (substitui o wallpaper laranja da foto) */
+    .iphone-photo__overlay {
+      position: absolute;
+      top: 2.5%;
+      bottom: 2.5%;
+      left: 3%;
+      right: 3%;
+      background: #ECE5DD; /* WhatsApp bg */
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-radius: 26px;
+      z-index: 1;
+      min-height: 0;
+    }
+    /* Dynamic Island simulada SOBRE o overlay */
+    .iphone-photo__island {
+      position: absolute;
+      top: 4.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28%;
+      height: 4.6%;
+      background: #000;
+      border-radius: 999px;
+      z-index: 3;
+      box-shadow: inset 0 1.5px 2px rgba(0,0,0,0.6),
+                  inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .iphone-photo__island::after {
+      content: "";
+      position: absolute;
+      right: 9%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1a1a22 0%, #050507 65%);
+    }
+    /* Header WhatsApp dentro do overlay — padding-top para clear da DI */
+    .iphone-photo .wa-header {
+      padding: 44px 14px 12px;
+    }
+
+    /* Status bar do iOS — sobreposto ao app, na safe area do island */
+    .iphone__statusbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 26px 0;
+      pointer-events: none;
+      color: white;
+      font-family: -apple-system, 'SF Pro Display', 'Inter', sans-serif;
+    }
+    .sb-time {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+    .sb-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sb-icons svg { color: white; display: block; }
+    .sb-battery {
+      width: 24px; height: 11px;
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 3px;
+      position: relative;
+      display: inline-block;
+      margin-left: 1px;
+    }
+    .sb-battery::after {
+      content: "";
+      position: absolute;
+      right: -3.5px; top: 50%;
+      transform: translateY(-50%);
+      width: 2px; height: 5px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 0 1.5px 1.5px 0;
+    }
+    .sb-battery__fill {
+      position: absolute;
+      inset: 1.5px;
+      width: calc(100% - 5px);
+      background: white;
+      border-radius: 1px;
+    }
+
+    /* Header WhatsApp — agora abaixa pra dar espaço pro status bar */
+    .wa-header {
+      background: #075E54;
+      color: white;
+      padding: 60px 16px 12px; /* topo +56px do status bar */
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .wa-header__back { font-size: 20px; opacity: 0.85; width: 14px; }
+    .wa-header__avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4A7C59, #2D5A87);
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-size: 14px; font-weight: 600;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .wa-header__meta { flex: 1; line-height: 1.2; min-width: 0; }
+    .wa-header__name {
+      font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .wa-header__name .verified {
+      width: 13px; height: 13px;
+      background: #4FC3F7; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; color: white; font-weight: 700;
+    }
+    .wa-header__status {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-top: 1px;
+    }
+
+    /* Body do WhatsApp — fix crítico do bug de tamanho */
+    .wa-body {
+      flex: 1 1 0;     /* shrink basis 0 */
+      min-height: 0;   /* CRITICAL: permite o body encolher abaixo do conteúdo */
+      max-height: 100%;
+      overflow-y: auto;        /* permite rolar quando estoura */
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -ms-overflow-style: none;        /* IE/Edge legacy */
+      scrollbar-width: none;           /* Firefox: barra invisível */
+      padding: 16px 12px 80px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wa-body::-webkit-scrollbar { display: none; } /* Chrome/Safari/Edge */
+    .wa-day {
+      align-self: center;
+      background: rgba(225, 245, 254, 0.85);
+      color: #5C6B73;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 12px;
+      margin: 4px 0 8px;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+    }
+    .wa-msg {
+      max-width: 78%;
+      padding: 7px 11px 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.35;
+      position: relative;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 420ms var(--ease-smooth),
+                  transform 420ms var(--ease-smooth);
+      word-wrap: break-word;
+    }
+    .wa-msg.is-shown { opacity: 1; transform: none; }
+    .wa-msg--in {
+      align-self: flex-start;
+      background: white;
+      color: #303030;
+      border-top-left-radius: 2px;
+    }
+    .wa-msg--out {
+      align-self: flex-end;
+      background: #DCF8C6;
+      color: #303030;
+      border-top-right-radius: 2px;
+    }
+    .wa-msg--doctor {
+      align-self: flex-start;
+      background: #FFF6E0; /* destaque sutil pra mensagem do médico */
+      color: #303030;
+      border-top-left-radius: 2px;
+      border-left: 3px solid var(--clinical-amber);
+    }
+    .wa-msg__time {
+      font-size: 9.5px;
+      color: rgba(0,0,0,0.4);
+      margin-left: 8px;
+      float: right;
+      margin-top: 4px;
+    }
+    .wa-msg__sender {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 2px;
+      display: block;
+    }
+    .wa-msg--doctor .wa-msg__sender { color: var(--clinical-amber); }
+    .wa-typing {
+      align-self: flex-start;
+      background: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border-top-left-radius: 2px;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+      display: none;
+      gap: 4px;
+    }
+    .wa-typing.is-shown { display: inline-flex; }
+    .wa-typing span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #B0B0B0;
+      animation: typingDot 1.2s infinite;
+    }
+    .wa-typing span:nth-child(2) { animation-delay: 0.15s; }
+    .wa-typing span:nth-child(3) { animation-delay: 0.30s; }
+    @keyframes typingDot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* WhatsApp input bar */
+    .wa-input {
+      position: absolute;
+      bottom: 12px; left: 12px; right: 12px;
+      background: white;
+      border-radius: 24px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .wa-input::before {
+      content: "😊";
+      font-size: 14px;
+    }
+
+    /* Imagem de exame dentro do balão */
+    .wa-msg__image {
+      display: block;
+      width: 180px;
+      max-width: 100%;
+      height: 120px;
+      background:
+        linear-gradient(135deg, rgba(0,0,0,0.04), rgba(0,0,0,0.12)),
+        linear-gradient(to bottom, #2a3540 0%, #1a2230 100%);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .wa-msg__image::before {
+      content: "EXAME — Hemograma 11/04/26";
+      position: absolute;
+      bottom: 8px; left: 8px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.03em;
+    }
+    .wa-msg__image::after {
+      content: "";
+      position: absolute;
+      top: 12px; left: 12px; right: 12px; bottom: 24px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255,255,255,0.06) 0,
+          rgba(255,255,255,0.06) 1px,
+          transparent 1px,
+          transparent 8px
+        );
+    }
+
+    /* =========================================================================
+       9. SECTION 2 — PROBLEMA
+       ========================================================================= */
+    .problem__head {
+      max-width: 880px;
+      margin: 0 auto 80px;
+      text-align: center;
+    }
+    .problem__head .h2 { margin-top: 24px; }
+
+    .problem__cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .pcard {
+      padding: 36px 0 0;
+      border-top: 1px solid var(--border-medium);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 800ms var(--ease-smooth),
+                  transform 800ms var(--ease-smooth);
+    }
+    .pcard.is-shown { opacity: 1; transform: none; }
+    .pcard__num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-tertiary);
+      margin-bottom: 16px;
+    }
+    .pcard__title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+      color: var(--ink-primary);
+    }
+    .pcard__body {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* =========================================================================
+       10. SECTION 3 — CLARA
+       ========================================================================= */
+    .clara__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: clamp(40px, 6vw, 96px);
+      align-items: center;
+    }
+    .clara__copy { max-width: 540px; }
+    .clara__h2 { margin-top: 24px; margin-bottom: 28px; }
+    .clara__list {
+      list-style: none;
+      margin-top: 36px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .clara__list li {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: color 200ms var(--ease-smooth);
+      cursor: default;
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+    .clara__list.is-shown li {
+      opacity: 1;
+      transform: none;
+      transition: opacity 600ms var(--ease-smooth),
+                  transform 600ms var(--ease-smooth);
+    }
+    .clara__list.is-shown li:nth-child(1) { transition-delay: 0.05s; }
+    .clara__list.is-shown li:nth-child(2) { transition-delay: 0.15s; }
+    .clara__list.is-shown li:nth-child(3) { transition-delay: 0.25s; }
+    .clara__list.is-shown li:nth-child(4) { transition-delay: 0.35s; }
+    .clara__list .arrow {
+      width: 16px;
+      color: var(--ink-tertiary);
+      transition: transform 240ms var(--ease-smooth),
+                  color 240ms var(--ease-smooth);
+      flex-shrink: 0;
+    }
+    .clara__list li:hover { color: var(--accent-primary); }
+    .clara__list li:hover .arrow {
+      transform: translateX(4px);
+      color: var(--accent-primary);
+    }
+    .clara__more {
+      margin-top: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      border-bottom: 1px solid var(--border-medium);
+      padding-bottom: 4px;
+      transition: color 200ms, border-color 200ms;
+    }
+    .clara__more:hover { color: var(--accent-primary); border-color: var(--accent-primary); }
+
+    /* =========================================================================
+       11. SECTION 4 — TRÊS MOMENTOS (STICKY STORYTELLING)
+       ========================================================================= */
+    .moments {
+      position: relative;
+      background: var(--bg-primary);
+    }
+    .moments__pin {
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .moments__inner {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: clamp(40px, 6vw, 96px);
+      align-items: center;
+    }
+    .moments__timeline {
+      position: relative;
+      padding-left: 12px;
+    }
+    .moments__timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px; top: 4px; bottom: 4px;
+      width: 1px;
+      background: var(--border-medium);
+    }
+    .moments__step {
+      position: relative;
+      padding: 18px 0 18px 32px;
+      cursor: default;
+      opacity: 0.32;
+      transition: opacity 400ms var(--ease-smooth);
+    }
+    .moments__step.is-active { opacity: 1; }
+    .moments__step::before {
+      content: "";
+      position: absolute;
+      left: -3px; top: 26px;
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--bg-primary);
+      border: 1.5px solid var(--ink-tertiary);
+      transition: background 320ms var(--ease-smooth),
+                  border-color 320ms var(--ease-smooth),
+                  transform 320ms var(--ease-smooth);
+    }
+    .moments__step.is-active::before {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      transform: scale(1.2);
+    }
+    .moments__step .num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-tertiary);
+    }
+    .moments__step .label {
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      margin-top: 6px;
+    }
+
+    .moments__stage {
+      position: relative;
+      min-height: 480px;
+      max-width: 720px;
+    }
+    .moments__panel {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 600ms var(--ease-smooth),
+                  transform 600ms var(--ease-smooth);
+      pointer-events: none;
+    }
+    .moments__panel.is-active {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    .moments__panel-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 16px;
+    }
+    .moments__panel-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      color: var(--ink-primary);
+    }
+    .moments__panel-body {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 520px;
+      margin-bottom: 28px;
+    }
+
+    /* Visual: gráfico de dor */
+    .pain-chart {
+      width: 100%;
+      max-width: 540px;
+      height: 220px;
+      background: white;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px -25px rgba(24,24,27,0.15);
+    }
+    .pain-chart__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .pain-chart__title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+    .pain-chart__caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.04em;
+    }
+    .pain-chart__svg {
+      width: 100%;
+      height: calc(100% - 36px);
+    }
+
+    /* Visual: print de WhatsApp em close (momento 2) */
+    .moment-chat {
+      max-width: 380px;
+      background: white;
+      border-radius: 18px;
+      padding: 22px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 20px 50px -25px rgba(24,24,27,0.15);
+    }
+    .moment-chat__time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+    .moment-chat__msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 8px;
+      max-width: 90%;
+    }
+    .moment-chat__msg--in {
+      background: #F3F2EE;
+      color: var(--ink-primary);
+    }
+    .moment-chat__msg--out {
+      background: #E0EBE3;
+      color: var(--ink-primary);
+      margin-left: auto;
+    }
+    .moment-chat__sender {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 2px;
+    }
+
+    /* Visual: notificação push (momento 3) */
+    .push-card {
+      max-width: 420px;
+      background: rgba(40, 42, 47, 0.92);
+      backdrop-filter: blur(20px);
+      color: white;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 30px 60px -25px rgba(0,0,0,0.4);
+      display: flex;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .push-card__icon {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: var(--ink-primary);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-style: italic;
+    }
+    .push-card__icon i { color: var(--accent-primary); }
+    .push-card__body { flex: 1; min-width: 0; }
+    .push-card__head {
+      display: flex; justify-content: space-between;
+      font-size: 11.5px; opacity: 0.7;
+      margin-bottom: 2px;
+    }
+    .push-card__title {
+      font-size: 13.5px; font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .push-card__msg {
+      font-size: 12.5px;
+      opacity: 0.85;
+      line-height: 1.4;
+    }
+    .push-arrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.06em;
+      margin: 8px 0 8px 30px;
+    }
+    .live-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-primary);
+      background: white;
+      border: 1px solid var(--border-medium);
+      border-radius: 8px;
+      padding: 10px 14px;
+      letter-spacing: 0.02em;
+    }
+    .live-link::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--clinical-green);
+      box-shadow: 0 0 0 0 rgba(74, 124, 89, 0.5);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(74,124,89,0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(74,124,89,0); }
+      100% { box-shadow: 0 0 0 0 rgba(74,124,89,0); }
+    }
+
+    /* Mobile fallback (não-sticky) */
+    .moments__mobile { display: none; }
+
+    /* =========================================================================
+       12. SECTION 5 — COMO FUNCIONA (FLUXO)
+       ========================================================================= */
+    .flow__head {
+      max-width: 760px;
+      margin: 0 auto 64px;
+      text-align: center;
+    }
+    .flow__head .h2 { margin-top: 24px; margin-bottom: 24px; }
+
+    .flow__diagram {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+    .flow__svg {
+      width: 100%;
+      height: auto;
+    }
+
+    .flow__legend {
+      max-width: 680px;
+      margin: 56px auto 0;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      font-style: italic;
+      font-family: var(--font-display);
+    }
+
+    /* =========================================================================
+       13. SECTION 6 — DASHBOARD
+       ========================================================================= */
+    .dashboard__head {
+      max-width: 820px;
+      margin: 0 auto 64px;
+      text-align: center;
+    }
+    .dashboard__head .h2 { margin-top: 24px; margin-bottom: 24px; }
+
+    /* Browser frame */
+    .browser {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow:
+        0 50px 100px -30px rgba(24,24,27,0.18),
+        0 30px 60px -30px rgba(24,24,27,0.1);
+    }
+    .browser__bar {
+      background: #F2F1EC;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .browser__dots {
+      display: flex; gap: 6px;
+    }
+    .browser__dots span {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(24,24,27,0.15);
+    }
+    .browser__url {
+      flex: 1;
+      background: white;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    .browser__url::before { content: "🔒  "; opacity: 0.5; }
+
+    /* Dashboard interno */
+    .dash {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 460px;
+    }
+    .dash__sidebar {
+      background: #FCFBF8;
+      border-right: 1px solid var(--border-soft);
+      padding: 18px 0;
+    }
+    .dash__sidebar-head {
+      padding: 0 18px 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+    }
+    .dash__patient {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 2px solid transparent;
+      cursor: default;
+    }
+    .dash__patient.active {
+      background: white;
+      border-left-color: var(--ink-primary);
+    }
+    .dash__patient .avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E8F0F7, #C9D8E5);
+      color: var(--accent-primary);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dash__patient .avatar.av-2 { background: linear-gradient(135deg, #FFF6E0, #F0DCA6); color: #8B6914; }
+    .dash__patient .avatar.av-3 { background: linear-gradient(135deg, #E5F3E8, #BCD6C2); color: #2F5938; }
+    .dash__patient .avatar.av-4 { background: linear-gradient(135deg, #FCE4E2, #F4BCB8); color: #8B3A36; }
+    .dash__patient .meta { flex: 1; min-width: 0; }
+    .dash__patient .name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dash__patient .last {
+      font-size: 10.5px;
+      color: var(--ink-tertiary);
+      margin-top: 1px;
+    }
+    .dash__patient .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot--green { background: var(--clinical-green); }
+    .dot--amber { background: var(--clinical-amber); }
+    .dot--red { background: var(--clinical-red); }
+
+    .dash__main {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .dash__main-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .dash__main-head h4 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+    .dash__main-head .meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    .dash__widgets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .dash__widget {
+      background: #FCFBF8;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 16px 18px;
+      position: relative;
+    }
+    .dash__widget h5 {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .dash__widget .num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1;
+    }
+    .dash__widget .delta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--clinical-green);
+      margin-top: 4px;
+    }
+    .dash__widget .delta--down { color: var(--clinical-red); }
+
+    .dash__sparkline {
+      width: 100%;
+      height: 50px;
+      margin-top: 8px;
+    }
+
+    .dash__summary {
+      background: var(--accent-soft);
+      border: 1px solid rgba(45, 90, 135, 0.12);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .dash__summary h5 {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+      font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dash__summary p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-primary);
+    }
+    .dash__summary p strong {
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    /* =========================================================================
+       14. SECTION 7 — ALLEVIA
+       ========================================================================= */
+    .allevia__card {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: clamp(48px, 6vw, 80px);
+      box-shadow: 0 40px 80px -40px rgba(24,24,27,0.12);
+    }
+    .allevia__head {
+      max-width: 720px;
+      margin-bottom: 48px;
+    }
+    .allevia__head .h2 { margin-top: 24px; margin-bottom: 0; }
+
+    .allevia__cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .allevia__cols p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .allevia__specialties {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .spec {
+      padding: 0;
+    }
+    .spec h6 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+    }
+    .spec p {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    /* =========================================================================
+       15. SECTION 8 — COMPLIANCE
+       ========================================================================= */
+    .compliance__head {
+      max-width: 760px;
+      margin: 0 auto 80px;
+      text-align: center;
+    }
+    .compliance__head .h2 { margin-top: 24px; }
+
+    .compliance__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .ccol {
+      padding-top: 28px;
+      border-top: 1px solid var(--border-medium);
+    }
+    .ccol__title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      margin-bottom: 14px;
+    }
+    .ccol__body {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* =========================================================================
+       16. SECTION 9 — PARA QUEM
+       ========================================================================= */
+    .forwhom__head {
+      max-width: 760px;
+      margin: 0 auto 80px;
+    }
+    .forwhom__head .h2 { margin-top: 24px; }
+
+    .forwhom__cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(32px, 5vw, 80px);
+    }
+    .forwhom__col h3 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+    .forwhom__col--neg h3 { color: var(--ink-tertiary); }
+    .forwhom__list {
+      list-style: none;
+    }
+    .forwhom__list li {
+      display: flex;
+      gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+    }
+    .forwhom__list li::before {
+      content: "→";
+      flex-shrink: 0;
+      color: var(--accent-primary);
+      font-weight: 500;
+    }
+    .forwhom__col--neg .forwhom__list li {
+      color: var(--ink-tertiary);
+    }
+    .forwhom__col--neg .forwhom__list li::before {
+      color: var(--ink-tertiary);
+      content: "—";
+    }
+
+    /* =========================================================================
+       17. SECTION 10 — CTA FINAL
+       ========================================================================= */
+    .ctafinal {
+      padding: clamp(140px, 22vh, 240px) 0;
+      text-align: center;
+    }
+    .ctafinal__inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+    }
+    .ctafinal__h2 {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 7vw, 96px);
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--bg-primary);
+      margin-bottom: 32px;
+    }
+    .ctafinal__sub {
+      font-size: 17px;
+      line-height: 1.55;
+      color: rgba(250,250,247,0.65);
+      max-width: 540px;
+      margin: 0 auto 44px;
+    }
+    .ctafinal__caption {
+      margin-top: 24px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      color: rgba(250,250,247,0.4);
+    }
+
+    /* =========================================================================
+       18. FOOTER
+       ========================================================================= */
+    .footer {
+      background: var(--bg-dark);
+      color: rgba(250,250,247,0.7);
+      padding: 80px 0 32px;
+    }
+    .footer__inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+    }
+    .footer__brand {
+      font-family: var(--font-display);
+      font-size: 32px;
+      color: var(--bg-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 56px;
+      display: inline-block;
+    }
+    .footer__brand i { font-style: italic; color: #6FA3D2; }
+    .footer__cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid rgba(250,250,247,0.1);
+    }
+    .footer__col h6 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(250,250,247,0.45);
+      margin-bottom: 18px;
+    }
+    .footer__col ul { list-style: none; }
+    .footer__col li {
+      padding: 7px 0;
+    }
+    .footer__col a {
+      font-size: 14px;
+      color: rgba(250,250,247,0.75);
+      transition: color 200ms;
+    }
+    .footer__col a:hover { color: var(--bg-primary); }
+    .footer__bottom {
+      padding-top: 32px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12.5px;
+      color: rgba(250,250,247,0.4);
+    }
+    .footer__bottom .compliance {
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================================
+       18.b NOVOS EFEITOS — TIER 1 + TIER 2
+       ========================================================================= */
+
+    /* --- T1.3: gradient mesh "respirando" no hero ---------------------------- */
+    .hero__bg {
+      animation: meshDrift 28s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes meshDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%      { transform: translate(-2%, 1.5%) scale(1.04); }
+      66%      { transform: translate(1.8%, -1%) scale(1.02); }
+    }
+
+    /* --- T1.4: sublinhado "tinta" nos links de nav --------------------------- */
+    .nav__links a {
+      position: relative;
+      padding-bottom: 4px;
+    }
+    .nav__links a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      height: 1px;
+      width: 100%;
+      background: var(--ink-primary);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 320ms var(--ease-cinematic);
+    }
+    .nav__links a:hover::after { transform: scaleX(1); }
+
+    /* --- T1.5: ponto pulsante no fim das sparklines -------------------------- */
+    .dash__sparkline {
+      position: relative;
+    }
+    .spark-dot {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .spark-dot--green {
+      background: var(--clinical-green);
+      box-shadow: 0 0 0 0 rgba(74, 124, 89, 0.6);
+      animation: pulse 1.6s infinite;
+    }
+    .spark-dot--blue {
+      background: var(--accent-primary);
+      box-shadow: 0 0 0 0 rgba(45, 90, 135, 0.6);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulseBlue {
+      0% { box-shadow: 0 0 0 0 rgba(45,90,135,0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(45,90,135,0); }
+      100% { box-shadow: 0 0 0 0 rgba(45,90,135,0); }
+    }
+    .spark-dot--blue { animation-name: pulseBlue; }
+
+    /* --- T1.6: checks azuis (✓✓) WhatsApp ----------------------------------- */
+    .wa-check {
+      display: inline-block;
+      vertical-align: middle;
+      width: 14px;
+      margin-left: 3px;
+      color: rgba(0,0,0,0.35);
+      transition: color 380ms var(--ease-smooth);
+      transform: translateY(-1px);
+    }
+    .wa-check.is-read { color: #4FC3F7; }
+
+    /* --- T1.2: magnetic CTA (estado de transição mais "denso") --------------- */
+    .btn--primary, .btn--invert {
+      will-change: transform;
+      transition: transform 360ms cubic-bezier(0.2, 0.9, 0.3, 1.1),
+                  background-color 220ms,
+                  color 220ms,
+                  box-shadow 220ms;
+    }
+
+    /* --- T2.7: tilt parallax do iPhone --------------------------------------- */
+    .iphone {
+      transition: transform 600ms var(--ease-cinematic);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .iphone-tiltable {
+      transform: perspective(1200px) rotateX(0deg) rotateY(0deg);
+    }
+
+    /* --- T2.10: sine waves no fundo da seção Clara --------------------------- */
+    .clara {
+      position: relative;
+      overflow: hidden;
+    }
+    .clara__waves {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.045;
+      mix-blend-mode: multiply;
+    }
+    .clara__inner { position: relative; z-index: 1; }
+    .clara__waves svg {
+      width: 100%; height: 100%;
+      display: block;
+    }
+    .wave-path {
+      stroke: var(--accent-primary);
+      stroke-width: 1.4;
+      fill: none;
+    }
+    .wave-1 { animation: waveDrift1 24s linear infinite; }
+    .wave-2 { animation: waveDrift2 32s linear infinite; }
+    .wave-3 { animation: waveDrift3 40s linear infinite; }
+    @keyframes waveDrift1 { from { transform: translateX(0); } to { transform: translateX(-200px); } }
+    @keyframes waveDrift2 { from { transform: translateX(0); } to { transform: translateX(-280px); } }
+    @keyframes waveDrift3 { from { transform: translateX(0); } to { transform: translateX(-360px); } }
+
+    /* --- T2.8: SEÇÃO LOG CLÍNICO AO VIVO ------------------------------------- */
+    .live-log {
+      background: var(--bg-dark);
+      color: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+    }
+    .live-log__bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 30%, rgba(45,90,135,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 20% 70%, rgba(74,124,89,0.10) 0%, transparent 60%);
+      filter: blur(40px);
+    }
+    .live-log__inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: clamp(40px, 6vw, 80px);
+      align-items: center;
+    }
+    .live-log__head .h2 {
+      color: var(--bg-primary);
+      margin-top: 24px;
+    }
+    .live-log__head .lead {
+      color: rgba(250,250,247,0.65);
+      margin-top: 24px;
+    }
+    .live-log__head .eyebrow {
+      color: var(--accent-primary);
+      filter: brightness(1.6);
+    }
+
+    .terminal {
+      background: rgba(15, 17, 21, 0.85);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 0;
+      box-shadow:
+        0 50px 100px -30px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      max-width: 600px;
+    }
+    .terminal__bar {
+      background: rgba(255,255,255,0.04);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .terminal__dots { display: flex; gap: 6px; }
+    .terminal__dots span {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+    }
+    .terminal__title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.04em;
+      margin-left: 8px;
+    }
+    .terminal__pulse {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(74, 124, 89, 1);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .terminal__pulse::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--clinical-green);
+      box-shadow: 0 0 0 0 rgba(74,124,89,0.55);
+      animation: pulse 1.6s infinite;
+    }
+    .terminal__body {
+      padding: 22px 24px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.85;
+      min-height: 360px;
+      max-height: 360px;
+      overflow: hidden;
+      position: relative;
+    }
+    .term-line {
+      display: block;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 320ms var(--ease-smooth),
+                  transform 320ms var(--ease-smooth);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .term-line.is-shown { opacity: 1; transform: none; }
+    .term-time {
+      color: rgba(255,255,255,0.35);
+      margin-right: 10px;
+    }
+    .term-actor--patient { color: #6FA3D2; }
+    .term-actor--clara   { color: #9DD0A8; }
+    .term-actor--doctor  { color: #E0B968; }
+    .term-actor--system  { color: rgba(255,255,255,0.5); }
+    .term-arrow { color: rgba(255,255,255,0.4); margin: 0 8px; }
+    .term-msg { color: rgba(255,255,255,0.85); }
+    .term-meta { color: rgba(255,255,255,0.45); font-style: italic; }
+    .term-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      margin-left: 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .term-tag--ok    { background: rgba(74,124,89,0.18); color: #9DD0A8; }
+    .term-tag--warn  { background: rgba(201,160,76,0.18); color: #E0B968; }
+    .term-tag--alert { background: rgba(184,84,80,0.22); color: #E08A86; }
+
+    .live-log__legend {
+      margin-top: 32px;
+      font-size: 13px;
+      color: rgba(250,250,247,0.55);
+      max-width: 540px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+
+    /* Mobile adjust live-log */
+    @media (max-width: 1024px) {
+      .live-log__inner {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+      .terminal { max-width: none; }
+    }
+
+    /* =========================================================================
+       17.b CTA FINAL COM FORMULÁRIO
+       ========================================================================= */
+    .ctafinal__inner--with-form {
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+      gap: clamp(40px, 6vw, 80px);
+      align-items: center;
+      text-align: left;
+    }
+    .ctafinal__copy .eyebrow {
+      color: var(--accent-primary);
+      filter: brightness(1.7);
+      margin-bottom: 24px;
+    }
+    .ctafinal__inner--with-form .ctafinal__h2 {
+      text-align: left;
+      font-size: clamp(40px, 5.5vw, 76px);
+    }
+    .ctafinal__inner--with-form .ctafinal__sub {
+      text-align: left;
+      margin: 0 0 16px;
+    }
+    .ctafinal__inner--with-form .ctafinal__caption {
+      margin-top: 16px;
+    }
+
+    /* Form card */
+    .form-card {
+      background: var(--bg-primary);
+      border-radius: 20px;
+      padding: 36px 32px 32px;
+      box-shadow:
+        0 60px 100px -30px rgba(0, 0, 0, 0.55),
+        0 25px 50px  -25px rgba(0, 0, 0, 0.30);
+      position: relative;
+    }
+    .form-card__eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      display: block;
+      margin-bottom: 8px;
+    }
+    .form-card__title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 24px;
+      line-height: 1;
+    }
+
+    .form .field { margin-bottom: 16px; }
+    .form label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+    .form .req {
+      color: var(--accent-primary);
+      margin-left: 2px;
+    }
+
+    .form input {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border-medium);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink-primary);
+      background: white;
+      transition: border-color 200ms, box-shadow 200ms;
+    }
+    .form input::placeholder { color: var(--ink-tertiary); }
+    .form input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(45, 90, 135, 0.12);
+    }
+    .form input:user-invalid {
+      border-color: var(--clinical-red);
+    }
+
+    .form__submit {
+      width: 100%;
+      justify-content: center;
+      padding: 16px;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .form__legal {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--ink-tertiary);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Estado de sucesso */
+    .form-success {
+      text-align: center;
+      padding: 24px 12px 16px;
+    }
+    .form-success__icon {
+      width: 56px; height: 56px;
+      margin: 0 auto 20px;
+      background: var(--clinical-green);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 600;
+      animation: successPop 480ms var(--ease-cinematic);
+    }
+    @keyframes successPop {
+      0%   { transform: scale(0.4); opacity: 0; }
+      70%  { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .form-success h4 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
+    }
+    .form-success p {
+      color: var(--ink-secondary);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Mobile: empilhar */
+    @media (max-width: 1024px) {
+      .ctafinal__inner--with-form {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .ctafinal__inner--with-form .ctafinal__h2,
+      .ctafinal__inner--with-form .ctafinal__sub {
+        text-align: center;
+      }
+      .form-card {
+        max-width: 480px;
+        margin: 0 auto;
+        text-align: left;
+        width: 100%;
+      }
+    }
+
+    /* =========================================================================
+       19. RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .hero__inner {
+        grid-template-columns: 1fr;
+        gap: 60px;
+      }
+      .hero__mockup {
+        max-width: 360px;
+        margin: 0 auto;
+      }
+      .clara__inner {
+        grid-template-columns: 1fr;
+        gap: 60px;
+      }
+      .clara__copy { margin: 0 auto; max-width: 600px; }
+
+      .moments__inner {
+        grid-template-columns: 1fr;
+      }
+      /* Em mobile: vira lista vertical normal, sem pin */
+      .moments__pin { display: none; }
+      .moments__mobile { display: block; padding-top: 32px; }
+      .moments__mobile .moment-block {
+        padding: 56px 0;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .moments__mobile .moment-block:last-child { border-bottom: 0; }
+
+      .dash {
+        grid-template-columns: 1fr;
+      }
+      .dash__sidebar {
+        display: flex;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-soft);
+        padding: 14px 16px;
+        gap: 8px;
+      }
+      .dash__sidebar-head { display: none; }
+      .dash__patient {
+        padding: 8px 12px;
+        background: white;
+        border: 1px solid var(--border-soft);
+        border-radius: 999px;
+        flex-shrink: 0;
+        border-left: 1px solid var(--border-soft);
+      }
+      .dash__patient.active {
+        background: var(--ink-primary);
+        color: white;
+      }
+      .dash__patient.active .name { color: white; }
+      .dash__patient.active .last { display: none; }
+      .dash__patient .last { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .nav__links, .nav .btn { display: none; }
+      .nav__toggle { display: inline-flex; }
+
+      .problem__cards {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .pcard {
+        padding: 32px 0;
+        border-top: 1px solid var(--border-soft);
+      }
+      .pcard:first-child { border-top: 1px solid var(--border-medium); }
+
+      .compliance__grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      .allevia__cols {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .allevia__specialties {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .forwhom__cols {
+        grid-template-columns: 1fr;
+        gap: 56px;
+      }
+      .footer__cols {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .footer__bottom {
+        flex-direction: column;
+      }
+
+      .hero { padding-top: 110px; }
+      .hero__copy { text-align: left; }
+
+      .dash__widgets {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      /* === Container e seções com respiro reduzido === */
+      :root {
+        --pad-x: 18px;
+        --pad-y: clamp(64px, 14vh, 100px);
+      }
+
+      /* === Hero === */
+      .hero { padding-top: 96px; }
+      .hero__cta { flex-direction: column; align-items: stretch; }
+      .hero__cta .btn { justify-content: center; padding: 16px 22px; }
+      .h1 { font-size: clamp(42px, 11vw, 60px); }
+
+      /* === iPhone menor para caber com margem === */
+      .iphone {
+        width: clamp(240px, 76vw, 290px);
+      }
+
+      /* === H2 de seção mais responsivo === */
+      .h2 { font-size: clamp(34px, 8.5vw, 52px); }
+      .h3 { font-size: clamp(22px, 5.5vw, 30px); }
+
+      /* === Compliance: 2→1 coluna === */
+      .compliance__grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .ccol__title { font-size: 20px; }
+
+      /* === Allevia card: padding reduzido === */
+      .allevia__card {
+        padding: 36px 24px;
+        border-radius: 16px;
+      }
+      .allevia__head { margin-bottom: 32px; }
+      .allevia__cols { margin-bottom: 36px; }
+      .allevia__specialties { padding-top: 28px; }
+
+      /* === Form-card mais compacto === */
+      .form-card {
+        padding: 28px 22px 24px;
+        border-radius: 14px;
+      }
+      .form-card__title { font-size: 26px; margin-bottom: 20px; }
+      .form .field { margin-bottom: 14px; }
+      .form input { padding: 14px 14px; font-size: 16px; /* 16px evita zoom-in iOS */ }
+      .form__submit { padding: 16px; }
+
+      /* === CTA Final menor em telas pequenas === */
+      .ctafinal { padding: 96px 0; }
+      .ctafinal__h2,
+      .ctafinal__inner--with-form .ctafinal__h2 {
+        font-size: clamp(36px, 9vw, 52px);
+      }
+      .ctafinal__sub { font-size: 15px; }
+
+      /* === Live log terminal compacto === */
+      .live-log__inner { gap: 36px; }
+      .terminal__body {
+        padding: 16px 14px;
+        font-size: 11px;
+        min-height: 320px;
+        max-height: 320px;
+      }
+      .terminal__bar { padding: 9px 12px; }
+      .live-log__head .h2 { margin-top: 16px; }
+
+      /* === Dashboard mais compacto === */
+      .dashboard__head { margin-bottom: 40px; }
+      .dash__main { padding: 22px 18px; }
+      .dash__main-head h4 { font-size: 20px; }
+      .browser__url {
+        font-size: 10px;
+        padding: 4px 10px;
+        max-width: none;
+      }
+      .browser__bar { padding: 10px 14px; }
+      .dash__patient { min-height: 44px; padding: 10px 14px; }
+      .dash__widget .num { font-size: 24px; }
+
+      /* === Three moments mobile === */
+      .moments__mobile .moment-block { padding: 40px 0; }
+      .moments__panel-title { font-size: clamp(24px, 6vw, 30px); }
+      .moments__panel-body { font-size: 15px; }
+
+      /* === For whom: spacing menor === */
+      .forwhom__list li { padding: 14px 0; font-size: 15px; }
+      .forwhom__head { margin-bottom: 56px; }
+
+      /* === Problem cards: spacing === */
+      .pcard__title { font-size: 22px; }
+
+      /* === Footer mais compacto === */
+      .footer { padding: 56px 0 24px; }
+      .footer__brand { font-size: 26px; margin-bottom: 36px; }
+      .footer__cols { padding-bottom: 36px; gap: 32px; }
+
+      /* === Nav drawer ajustes === */
+      .nav__drawer a { font-size: 26px; padding: 14px 0; }
+
+      /* === Clara list mais compacto === */
+      .clara__list li { font-size: 15px; padding: 18px 0; }
+
+      /* === Browser frame menos arredondado === */
+      .browser { border-radius: 12px; }
+
+      /* === Push card e live link nos moments === */
+      .push-card { max-width: 100%; }
+      .live-link { font-size: 11px; padding: 8px 12px; }
+
+      /* === Pain chart compacto === */
+      .pain-chart { padding: 18px 16px; height: 180px; }
+    }
+
+    /* Ajustes para 360-380px (Android comum) */
+    @media (max-width: 380px) {
+      :root { --pad-x: 16px; }
+      .iphone { width: clamp(230px, 78vw, 270px); }
+      .h1 { font-size: clamp(38px, 10vw, 52px); }
+      .ctafinal__h2 { font-size: clamp(32px, 9vw, 44px); }
+    }
+
+    /* =========================================================================
+       20. REDUCED MOTION
+       ========================================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal-line__inner { transform: none !important; }
+      .hero__sub, .hero__cta, .hero__mockup,
+      .pcard, .clara__list li,
+      .moments__panel, .wa-msg {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .moments__pin { display: none; }
+      .moments__mobile { display: block; }
+      .live-link::before { animation: none; }
+      .wa-typing span { animation: none; }
+      .hero__bg { animation: none !important; }
+      .clara__waves { display: none; }
+      .iphone-hold { animation: none !important; transform: none !important; }
+      .iphone { transform: none !important; }
+      .iphone-photo { transform: none !important; }
+      .iphone-hand { animation: none !important; }
+      .term-line { opacity: 1 !important; transform: none !important; }
+      .spark-dot { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- =========================================================================
+       NAV
+       ========================================================================= -->
+  <nav class="nav" id="nav" aria-label="Navegação principal">
+    <div class="nav__inner">
+      <a href="#" class="nav__logo" aria-label="MeuDr.ai — voltar ao topo">
+        meudr<i>.ai</i>
+      </a>
+
+      <ul class="nav__links" role="list">
+        <li><a href="#clara">Plataforma</a></li>
+        <li><a href="#allevia">Para clínicas</a></li>
+        <li><a href="#compliance">Conformidade</a></li>
+      </ul>
+
+      <!-- TODO: CTA — trocar mailto pelo destino final (form, WhatsApp Business) -->
+      <a href="#contato" class="btn btn--primary btn--small" id="navCta">
+        Falar com a gente <span aria-hidden="true">→</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navDrawer">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="nav__drawer" id="navDrawer" aria-hidden="true">
+      <a href="#clara">Plataforma</a>
+      <a href="#allevia">Para clínicas</a>
+      <a href="#compliance">Conformidade</a>
+      <!-- TODO: CTA -->
+      <a href="#contato" class="btn btn--primary">
+        Falar com a gente <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </nav>
+
+  <main id="main">
+
+    <!-- =========================================================================
+         HERO
+         ========================================================================= -->
+    <section class="hero" id="hero">
+      <div class="hero__bg" aria-hidden="true"></div>
+
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <span class="eyebrow eyebrow--accent">Continuidade clínica · com supervisão médica</span>
+
+          <h1 class="h1 hero__h1" id="heroH1">
+            <span class="reveal-line"><span class="reveal-line__inner">O cuidado clínico</span></span>
+            <span class="reveal-line"><span class="reveal-line__inner">não termina quando o</span></span>
+            <span class="reveal-line"><span class="reveal-line__inner">paciente sai da sala.</span></span>
+          </h1>
+
+          <p class="lead hero__sub">
+            MeuDr.ai é a infraestrutura que mantém sua clínica presente
+            na vida do paciente — entre consultas, durante o tratamento,
+            ao longo da evolução. Conduzido por IA, supervisionado por médicos.
+          </p>
+
+          <div class="hero__cta">
+            <!-- TODO: CTA -->
+            <a href="#contato" class="btn btn--primary">
+              Conheça a Clara <span aria-hidden="true">→</span>
+            </a>
+            <a href="#clara" class="btn btn--secondary">
+              Ver como funciona <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__mockup" aria-hidden="true">
+          <div class="iphone-hold">
+            <div class="iphone">
+              <div class="iphone__frame"></div>
+              <div class="iphone__island"></div>
+              <div class="iphone__screen">
+                <div class="iphone__statusbar">
+                  <span class="sb-time">9:41</span>
+                  <span class="sb-icons">
+                    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+                      <rect x="0"  y="7" width="3" height="4" rx="0.7"/>
+                      <rect x="4.5" y="5" width="3" height="6" rx="0.7"/>
+                      <rect x="9"  y="2" width="3" height="9" rx="0.7"/>
+                      <rect x="13.5" y="0" width="3" height="11" rx="0.7"/>
+                    </svg>
+                    <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor" aria-hidden="true">
+                      <path d="M7.5 10.4c.6 0 1.1-.5 1.1-1.1s-.5-1.1-1.1-1.1-1.1.5-1.1 1.1.5 1.1 1.1 1.1z"/>
+                      <path d="M4.7 7.2c1.6-1.4 4-1.4 5.6 0l-1 1.1c-1-.9-2.6-.9-3.6 0l-1-1.1z"/>
+                      <path d="M2.2 4.7C5.2 2 9.8 2 12.8 4.7l-1 1.1C9.4 3.7 5.6 3.7 3.2 5.8l-1-1.1z"/>
+                      <path d="M0 2.4C4.2-1.3 10.8-1.3 15 2.4l-1 1.2C10.4.3 4.6.3 1 3.6L0 2.4z"/>
+                    </svg>
+                    <span class="sb-battery"><span class="sb-battery__fill"></span></span>
+                  </span>
+                </div>
+
+                <div class="wa-header">
+                  <div class="wa-header__back">‹</div>
+                  <div class="wa-header__avatar">CL</div>
+                  <div class="wa-header__meta">
+                    <div class="wa-header__name">
+                      Clara · Allevia
+                      <span class="verified" title="Verificada">✓</span>
+                    </div>
+                    <div class="wa-header__status">online · IA clínica</div>
+                  </div>
+                </div>
+
+                <div class="wa-body" id="heroChat" data-chat="hero">
+                  <div class="wa-day">HOJE · 07:00</div>
+                </div>
+
+                <div class="wa-input">Mensagem</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 2 — PROBLEMA
+         ========================================================================= -->
+    <section class="section section--alt" aria-labelledby="problem-title">
+      <div class="container">
+        <div class="problem__head">
+          <span class="eyebrow">O que acontece hoje</span>
+          <h2 class="h2" id="problem-title">
+            A consulta dura 40 minutos.<br>
+            O tratamento dura meses.<br>
+            <em>O que acontece no meio?</em>
+          </h2>
+        </div>
+
+        <div class="problem__cards" data-stagger>
+          <article class="pcard" data-stagger-item>
+            <div class="pcard__num">01</div>
+            <h3 class="pcard__title">Dúvida que vira ansiedade.</h3>
+            <p class="pcard__body">
+              Paciente pesquisa no Google. Encontra o pior cenário.
+              Piora emocionalmente — sem o médico saber.
+            </p>
+          </article>
+
+          <article class="pcard" data-stagger-item>
+            <div class="pcard__num">02</div>
+            <h3 class="pcard__title">Sintoma que escala em silêncio.</h3>
+            <p class="pcard__body">
+              Aumento de dor durante a noite. Efeito colateral inesperado.
+              Sem canal estruturado, vira ida desnecessária ao PS.
+            </p>
+          </article>
+
+          <article class="pcard" data-stagger-item>
+            <div class="pcard__num">03</div>
+            <h3 class="pcard__title">Tratamento que se perde.</h3>
+            <p class="pcard__body">
+              Paciente esquece a medicação. Não faz o exercício.
+              Volta na próxima consulta sem evolução — e a culpa fica difusa.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 3 — CLARA
+         ========================================================================= -->
+    <section class="section clara" id="clara" aria-labelledby="clara-title">
+      <div class="clara__waves" aria-hidden="true">
+        <svg viewBox="0 0 1600 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="wave-path wave-1" d="M -200 200 Q 0 140 200 200 T 600 200 T 1000 200 T 1400 200 T 1800 200" />
+          <path class="wave-path wave-2" d="M -200 320 Q 0 260 200 320 T 600 320 T 1000 320 T 1400 320 T 1800 320" />
+          <path class="wave-path wave-3" d="M -200 440 Q 0 380 200 440 T 600 440 T 1000 440 T 1400 440 T 1800 440" />
+        </svg>
+      </div>
+
+      <div class="container">
+        <div class="clara__inner">
+          <div class="hero__mockup" aria-hidden="true" style="opacity:1; transform:none;">
+            <div class="iphone-hold">
+              <div class="iphone">
+                <div class="iphone__frame"></div>
+                <div class="iphone__island"></div>
+                <div class="iphone__screen">
+                  <div class="iphone__statusbar">
+                    <span class="sb-time">9:41</span>
+                    <span class="sb-icons">
+                      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+                        <rect x="0"  y="7" width="3" height="4" rx="0.7"/>
+                        <rect x="4.5" y="5" width="3" height="6" rx="0.7"/>
+                        <rect x="9"  y="2" width="3" height="9" rx="0.7"/>
+                        <rect x="13.5" y="0" width="3" height="11" rx="0.7"/>
+                      </svg>
+                      <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor" aria-hidden="true">
+                        <path d="M7.5 10.4c.6 0 1.1-.5 1.1-1.1s-.5-1.1-1.1-1.1-1.1.5-1.1 1.1.5 1.1 1.1 1.1z"/>
+                        <path d="M4.7 7.2c1.6-1.4 4-1.4 5.6 0l-1 1.1c-1-.9-2.6-.9-3.6 0l-1-1.1z"/>
+                        <path d="M2.2 4.7C5.2 2 9.8 2 12.8 4.7l-1 1.1C9.4 3.7 5.6 3.7 3.2 5.8l-1-1.1z"/>
+                        <path d="M0 2.4C4.2-1.3 10.8-1.3 15 2.4l-1 1.2C10.4.3 4.6.3 1 3.6L0 2.4z"/>
+                      </svg>
+                      <span class="sb-battery"><span class="sb-battery__fill"></span></span>
+                    </span>
+                  </div>
+
+                  <div class="wa-header">
+                    <div class="wa-header__back">‹</div>
+                    <div class="wa-header__avatar">CL</div>
+                    <div class="wa-header__meta">
+                      <div class="wa-header__name">
+                        Clara · Allevia
+                        <span class="verified" title="Verificada">✓</span>
+                      </div>
+                      <div class="wa-header__status">online · IA clínica</div>
+                    </div>
+                  </div>
+
+                  <div class="wa-body" data-chat="exam">
+                    <div class="wa-day">HOJE · 14:32</div>
+                  </div>
+
+                  <div class="wa-input">Mensagem</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="clara__copy">
+            <span class="eyebrow eyebrow--accent">A inteligência no centro</span>
+            <h2 class="h2 clara__h2" id="clara-title">Conheça a Clara.</h2>
+            <p class="lead">
+              Clara é a primeira IA clínica brasileira treinada para acompanhamento
+              contínuo. Ela conhece o protocolo do seu paciente, monitora a
+              evolução em tempo real, e sabe exatamente quando o médico precisa
+              entrar na conversa.
+            </p>
+
+            <ul class="clara__list" data-clara-list>
+              <li>
+                <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M2 8h12M9 3l5 5-5 5"/>
+                </svg>
+                Conversa com contexto clínico do paciente
+              </li>
+              <li>
+                <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M2 8h12M9 3l5 5-5 5"/>
+                </svg>
+                Interpreta exames, áudios e imagens
+              </li>
+              <li>
+                <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M2 8h12M9 3l5 5-5 5"/>
+                </svg>
+                Monitora dor, sono e adesão proativamente
+              </li>
+              <li>
+                <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M2 8h12M9 3l5 5-5 5"/>
+                </svg>
+                Escala para o médico em segundos quando necessário
+              </li>
+            </ul>
+
+            <a href="#dashboard" class="clara__more">
+              Ver todas as capacidades <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 4 — TRÊS MOMENTOS (STICKY)
+         ========================================================================= -->
+    <section class="section section--alt moments" aria-labelledby="moments-title">
+      <div class="container" style="margin-bottom: 60px;">
+        <div style="max-width: 760px;">
+          <span class="eyebrow">Três momentos</span>
+          <h2 class="h2" id="moments-title" style="margin-top: 24px;">
+            Acompanhamento, dúvida, escalação.<br>
+            <em>Tudo coreografado.</em>
+          </h2>
+        </div>
+      </div>
+
+      <!-- Desktop: sticky storytelling -->
+      <div class="moments__pin" id="momentsPin">
+        <div class="moments__inner">
+          <div class="moments__timeline" id="momentsTimeline">
+            <div class="moments__step is-active" data-step="0">
+              <div class="num">01</div>
+              <div class="label">Durante o tratamento</div>
+            </div>
+            <div class="moments__step" data-step="1">
+              <div class="num">02</div>
+              <div class="label">No momento da dúvida</div>
+            </div>
+            <div class="moments__step" data-step="2">
+              <div class="num">03</div>
+              <div class="label">Quando o médico precisa entrar</div>
+            </div>
+          </div>
+
+          <div class="moments__stage">
+            <!-- Momento 1 -->
+            <div class="moments__panel is-active" data-panel="0">
+              <div class="moments__panel-eyebrow">01 · DURANTE O TRATAMENTO</div>
+              <h3 class="moments__panel-title">
+                Clara checa o paciente todos os dias.
+              </h3>
+              <p class="moments__panel-body">
+                Em horários inteligentes — mais frequentes quando a dor está alta,
+                mais espaçados quando está controlada. Cada resposta vira um ponto
+                no histórico clínico.
+              </p>
+
+              <div class="pain-chart">
+                <div class="pain-chart__head">
+                  <div class="pain-chart__title">Evolução da dor — últimos 30 dias</div>
+                  <div class="pain-chart__caption">0–10 / paciente</div>
+                </div>
+                <svg class="pain-chart__svg" viewBox="0 0 500 130" preserveAspectRatio="none">
+                  <!-- Grid -->
+                  <line x1="0" y1="20" x2="500" y2="20" stroke="rgba(0,0,0,0.05)" />
+                  <line x1="0" y1="55" x2="500" y2="55" stroke="rgba(0,0,0,0.05)" />
+                  <line x1="0" y1="90" x2="500" y2="90" stroke="rgba(0,0,0,0.05)" />
+                  <line x1="0" y1="125" x2="500" y2="125" stroke="rgba(0,0,0,0.05)" />
+
+                  <!-- Linha principal -->
+                  <path id="painPath"
+                        d="M 5 30 L 25 35 L 50 42 L 75 50 L 100 38 L 125 28 L 150 22 L 175 30 L 200 45 L 225 55 L 250 70 L 275 80 L 300 92 L 325 85 L 350 75 L 375 68 L 400 60 L 425 55 L 450 50 L 475 48 L 495 45"
+                        fill="none" stroke="#2D5A87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <!-- Pontos de checagem da Clara -->
+                  <circle cx="25" cy="35" r="3" fill="#2D5A87" />
+                  <circle cx="100" cy="38" r="3" fill="#2D5A87" />
+                  <circle cx="175" cy="30" r="3" fill="#2D5A87" />
+                  <circle cx="250" cy="70" r="3" fill="#C9A04C" />
+                  <circle cx="300" cy="92" r="3" fill="#B85450" />
+                  <circle cx="375" cy="68" r="3" fill="#C9A04C" />
+                  <circle cx="450" cy="50" r="3" fill="#4A7C59" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Momento 2 -->
+            <div class="moments__panel" data-panel="1">
+              <div class="moments__panel-eyebrow">02 · NO MOMENTO DA DÚVIDA</div>
+              <h3 class="moments__panel-title">
+                Quando o paciente tem uma dúvida — Clara está lá.
+              </h3>
+              <p class="moments__panel-body">
+                Às 22h, no domingo, antes do exame. Com o protocolo do médico
+                no contexto. Sem inventar nada que não foi prescrito.
+              </p>
+
+              <div class="moment-chat">
+                <div class="moment-chat__time">DOMINGO · 22:14</div>
+                <div class="moment-chat__msg moment-chat__msg--in">
+                  Clara, posso tomar o anti-inflamatório junto com o relaxante
+                  hoje? Tô com dor 8.
+                </div>
+                <div class="moment-chat__msg moment-chat__msg--out">
+                  <div class="moment-chat__sender">Clara</div>
+                  Sim, Mariana — no protocolo da Dra. Júlia eles podem
+                  ser tomados juntos, espaçando 30 min do antiemético.
+                  Vou registrar a dor 8 e conferir com ela amanhã.
+                </div>
+              </div>
+            </div>
+
+            <!-- Momento 3 -->
+            <div class="moments__panel" data-panel="2">
+              <div class="moments__panel-eyebrow">03 · QUANDO O MÉDICO PRECISA ENTRAR</div>
+              <h3 class="moments__panel-title">
+                A Clara aciona. O médico entra ao vivo na conversa.
+              </h3>
+              <p class="moments__panel-body">
+                Dor súbita. Sintoma de emergência. Dúvida que só o médico responde.
+                Notificação no celular, magic link, e o médico está conversando
+                em segundos — o paciente nunca esperou em silêncio.
+              </p>
+
+              <div class="push-card" role="img" aria-label="Notificação push para o médico">
+                <div class="push-card__icon">m<i>.</i></div>
+                <div class="push-card__body">
+                  <div class="push-card__head">
+                    <span>MeuDr.ai</span>
+                    <span>agora</span>
+                  </div>
+                  <div class="push-card__title">Escalação · Mariana S. · dor 9</div>
+                  <div class="push-card__msg">
+                    Aumento súbito de intensidade nas últimas 2h. Toque para entrar na conversa.
+                  </div>
+                </div>
+              </div>
+
+              <div class="push-arrow">↓</div>
+
+              <div class="live-link" aria-label="Link ao vivo do médico">
+                chat.meudr.ai/chat/m4r1n4...x9k2 · ao vivo
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile: lista vertical -->
+      <div class="moments__mobile container">
+        <div class="moment-block">
+          <div class="moments__panel-eyebrow">01 · DURANTE O TRATAMENTO</div>
+          <h3 class="moments__panel-title" style="margin-bottom: 16px;">Clara checa o paciente todos os dias.</h3>
+          <p class="moments__panel-body">Em horários inteligentes — mais frequentes quando a dor está alta, mais espaçados quando está controlada. Cada resposta vira um ponto no histórico clínico.</p>
+        </div>
+        <div class="moment-block">
+          <div class="moments__panel-eyebrow">02 · NO MOMENTO DA DÚVIDA</div>
+          <h3 class="moments__panel-title" style="margin-bottom: 16px;">Quando o paciente tem uma dúvida — Clara está lá.</h3>
+          <p class="moments__panel-body">Às 22h, no domingo, antes do exame. Com o protocolo do médico no contexto. Sem inventar nada que não foi prescrito.</p>
+        </div>
+        <div class="moment-block">
+          <div class="moments__panel-eyebrow">03 · QUANDO O MÉDICO PRECISA ENTRAR</div>
+          <h3 class="moments__panel-title" style="margin-bottom: 16px;">A Clara aciona. O médico entra ao vivo.</h3>
+          <p class="moments__panel-body">Notificação no celular, magic link, e o médico está conversando em segundos — o paciente nunca esperou em silêncio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 5 — COMO FUNCIONA (FLUXO)
+         ========================================================================= -->
+    <section class="section" aria-labelledby="flow-title">
+      <div class="container">
+        <div class="flow__head">
+          <span class="eyebrow">A orquestração invisível</span>
+          <h2 class="h2" id="flow-title">
+            Cada interação passa por uma camada<br>
+            <em>de validação clínica.</em>
+          </h2>
+        </div>
+
+        <div class="flow__diagram" data-flow>
+          <svg class="flow__svg" viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fluxo: paciente conversa com Clara, que decide entre responder, perguntar, registrar ou escalar para o médico, alimentando o dashboard.">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#A1A1AA" />
+              </marker>
+              <style>
+                .flow-node { fill: white; stroke: #18181B; stroke-width: 1.2; }
+                .flow-node--soft { fill: #FAFAF7; stroke: #D4D4D8; stroke-dasharray: 4 3; }
+                .flow-node--accent { fill: #2D5A87; stroke: #2D5A87; }
+                .flow-text { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; fill: #18181B; }
+                .flow-text--white { fill: white; }
+                .flow-text--small { font-size: 11px; fill: #52525B; font-weight: 400; }
+                .flow-line { fill: none; stroke: #A1A1AA; stroke-width: 1.2; }
+                .flow-line-animated { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: drawLine 2s var(--ease-cinematic) forwards; }
+              </style>
+            </defs>
+
+            <!-- Linhas (caminhos) -->
+            <line class="flow-line" x1="120" y1="60" x2="120" y2="115" marker-end="url(#arrow)" />
+            <line class="flow-line" x1="120" y1="170" x2="120" y2="225" marker-end="url(#arrow)" />
+
+            <!-- 4 ramos da decisão -->
+            <path class="flow-line" d="M 120 280 L 120 320 L 250 320 L 250 350" marker-end="url(#arrow)" />
+            <path class="flow-line" d="M 120 280 L 120 320 L 380 320 L 380 350" marker-end="url(#arrow)" />
+            <path class="flow-line" d="M 120 280 L 120 320 L 510 320 L 510 350" marker-end="url(#arrow)" />
+            <path class="flow-line" d="M 120 280 L 120 320 L 640 320 L 640 350" marker-end="url(#arrow)" />
+
+            <!-- Ramos para dashboard / médico -->
+            <path class="flow-line" d="M 640 410 L 700 410 L 700 60 L 130 60" marker-end="url(#arrow)" stroke-dasharray="3 4" />
+
+            <!-- Nó: Paciente -->
+            <rect class="flow-node" x="60" y="20" width="120" height="40" rx="20" />
+            <text class="flow-text" x="120" y="45" text-anchor="middle">Paciente</text>
+
+            <!-- Nó: Clara -->
+            <rect class="flow-node flow-node--accent" x="60" y="115" width="120" height="55" rx="14" />
+            <text class="flow-text flow-text--white" x="120" y="140" text-anchor="middle">Clara</text>
+            <text class="flow-text flow-text--white" x="120" y="158" text-anchor="middle" style="font-size:10.5px; opacity:0.8; font-weight:400;">IA clínica</text>
+
+            <!-- Nó: Decide -->
+            <rect class="flow-node" x="60" y="225" width="120" height="55" rx="10" />
+            <text class="flow-text" x="120" y="250" text-anchor="middle">Decide</text>
+            <text class="flow-text flow-text--small" x="120" y="266" text-anchor="middle">com protocolo</text>
+
+            <!-- 4 ações -->
+            <rect class="flow-node flow-node--soft" x="180" y="350" width="140" height="60" rx="10" />
+            <text class="flow-text" x="250" y="378" text-anchor="middle">Responder</text>
+            <text class="flow-text flow-text--small" x="250" y="394" text-anchor="middle">resposta clínica</text>
+
+            <rect class="flow-node flow-node--soft" x="310" y="350" width="140" height="60" rx="10" />
+            <text class="flow-text" x="380" y="378" text-anchor="middle">Perguntar</text>
+            <text class="flow-text flow-text--small" x="380" y="394" text-anchor="middle">aprofundar</text>
+
+            <rect class="flow-node flow-node--soft" x="440" y="350" width="140" height="60" rx="10" />
+            <text class="flow-text" x="510" y="378" text-anchor="middle">Registrar</text>
+            <text class="flow-text flow-text--small" x="510" y="394" text-anchor="middle">dado clínico</text>
+
+            <rect class="flow-node flow-node--soft" x="570" y="350" width="140" height="60" rx="10" />
+            <text class="flow-text" x="640" y="378" text-anchor="middle" style="fill: #B85450;">Escalar</text>
+            <text class="flow-text flow-text--small" x="640" y="394" text-anchor="middle">para médico</text>
+          </svg>
+        </div>
+
+        <p class="flow__legend">
+          Cada interação passa por uma camada de validação clínica. Cada escalação é registrada.
+          Cada decisão é auditável. Construído desde o dia zero dentro da Resolução CFM 2.454/2026.
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 5.5 — EM TEMPO REAL (log clínico)
+         ========================================================================= -->
+    <section class="section live-log" aria-labelledby="livelog-title">
+      <div class="live-log__bg" aria-hidden="true"></div>
+      <div class="live-log__inner">
+        <div class="live-log__head">
+          <span class="eyebrow eyebrow--accent">Em tempo real</span>
+          <h2 class="h2" id="livelog-title">
+            Cada decisão.<br>
+            Cada escalação.<br>
+            <em>Auditável.</em>
+          </h2>
+          <p class="lead">
+            Por trás da conversa amigável, um sistema clínico que registra
+            cada classificação de urgência, cada decisão da IA, cada vez que
+            o médico entrou na sessão. Pronto para auditoria do CFM, do CRM
+            ou da ANPD.
+          </p>
+          <div class="live-log__legend">
+            // exemplo simplificado — log real é estruturado e privado
+          </div>
+        </div>
+
+        <div class="terminal" aria-hidden="true">
+          <div class="terminal__bar">
+            <div class="terminal__dots"><span></span><span></span><span></span></div>
+            <div class="terminal__title">audit · clara · prod</div>
+            <div class="terminal__pulse">live</div>
+          </div>
+          <div class="terminal__body" id="termBody" data-terminal>
+            <!-- linhas injetadas via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 6 — DASHBOARD
+         ========================================================================= -->
+    <section class="section section--alt" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="container">
+        <div class="dashboard__head">
+          <span class="eyebrow">Portal clínico</span>
+          <h2 class="h2" id="dashboard-title">
+            Você chega na consulta<br>
+            <em>sabendo tudo.</em>
+          </h2>
+          <p class="lead" style="margin: 0 auto;">
+            Histórico, evolução, alertas, resumos. O que era invisível agora é estrutura.
+          </p>
+        </div>
+
+        <div class="browser" data-dashboard>
+          <div class="browser__bar">
+            <div class="browser__dots"><span></span><span></span><span></span></div>
+            <div class="browser__url">plataforma.meudr.ai/pacientes/mariana-s</div>
+          </div>
+
+          <div class="dash">
+            <aside class="dash__sidebar" aria-label="Lista de pacientes">
+              <div class="dash__sidebar-head">Pacientes ativos</div>
+              <div class="dash__patient active">
+                <div class="avatar">MS</div>
+                <div class="meta">
+                  <div class="name">Mariana S.</div>
+                  <div class="last">há 4 min</div>
+                </div>
+                <div class="dot dot--amber" title="Atenção"></div>
+              </div>
+              <div class="dash__patient">
+                <div class="avatar av-3">JR</div>
+                <div class="meta">
+                  <div class="name">João R.</div>
+                  <div class="last">há 1h</div>
+                </div>
+                <div class="dot dot--green" title="Estável"></div>
+              </div>
+              <div class="dash__patient">
+                <div class="avatar av-2">CL</div>
+                <div class="meta">
+                  <div class="name">Carolina L.</div>
+                  <div class="last">há 3h</div>
+                </div>
+                <div class="dot dot--amber" title="Atenção"></div>
+              </div>
+              <div class="dash__patient">
+                <div class="avatar av-4">RD</div>
+                <div class="meta">
+                  <div class="name">Ricardo D.</div>
+                  <div class="last">há 5h</div>
+                </div>
+                <div class="dot dot--red" title="Escalação"></div>
+              </div>
+              <div class="dash__patient">
+                <div class="avatar av-3">PM</div>
+                <div class="meta">
+                  <div class="name">Patrícia M.</div>
+                  <div class="last">ontem</div>
+                </div>
+                <div class="dot dot--green" title="Estável"></div>
+              </div>
+            </aside>
+
+            <div class="dash__main">
+              <div class="dash__main-head">
+                <h4>Mariana Souza · 38 anos</h4>
+                <div class="meta">FIBROMIALGIA · D+47</div>
+              </div>
+
+              <div class="dash__widgets">
+                <div class="dash__widget">
+                  <h5>Dor média (7d)</h5>
+                  <div class="num" data-counter="5.2" data-decimals="1">0.0</div>
+                  <div class="delta">↓ 1.4 vs semana anterior</div>
+                  <svg class="dash__sparkline" viewBox="0 0 200 50" preserveAspectRatio="none">
+                    <path d="M 0 28 L 30 32 L 60 38 L 90 30 L 120 22 L 150 26 L 200 18"
+                          fill="none" stroke="#4A7C59" stroke-width="1.8" stroke-linecap="round" />
+                    <path d="M 0 28 L 30 32 L 60 38 L 90 30 L 120 22 L 150 26 L 200 18 L 200 50 L 0 50 Z"
+                          fill="rgba(74,124,89,0.08)" />
+                  </svg>
+                  <span class="spark-dot spark-dot--green" data-spark-pos="200,18" aria-hidden="true"></span>
+                </div>
+
+                <div class="dash__widget">
+                  <h5>Adesão ao protocolo</h5>
+                  <div class="num" data-counter="86" data-suffix="%">0%</div>
+                  <div class="delta">↑ 8 pts vs início</div>
+                  <svg class="dash__sparkline" viewBox="0 0 200 50" preserveAspectRatio="none">
+                    <path d="M 0 36 L 30 30 L 60 32 L 90 25 L 120 22 L 150 18 L 200 14"
+                          fill="none" stroke="#2D5A87" stroke-width="1.8" stroke-linecap="round" />
+                    <path d="M 0 36 L 30 30 L 60 32 L 90 25 L 120 22 L 150 18 L 200 14 L 200 50 L 0 50 Z"
+                          fill="rgba(45,90,135,0.08)" />
+                  </svg>
+                  <span class="spark-dot spark-dot--blue" data-spark-pos="200,14" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="dash__summary">
+                <h5>✦ Resumo IA · pré-consulta</h5>
+                <p>
+                  Paciente em D+47 do protocolo. <strong>Dor média caiu 1.4 pontos</strong>
+                  na última semana. Sono fragmentado nos dias 42–44 (relato espontâneo de
+                  estresse no trabalho). Aderiu a 86% das doses prescritas. Houve <strong>1
+                  escalação</strong> em 18/04 — dor 9 noturna, atendida pela Dra. Júlia.
+                  Sugiro abordar: tolerância ao Lyrica e estratégia para insônia.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 7 — ALLEVIA (LABORATÓRIO VIVO)
+         ========================================================================= -->
+    <section class="section" id="allevia" aria-labelledby="allevia-title">
+      <div class="container">
+        <div class="allevia__card">
+          <div class="allevia__head">
+            <span class="eyebrow eyebrow--accent">Laboratório vivo</span>
+            <h2 class="h2" id="allevia-title">
+              Construído dentro de uma clínica real.<br>
+              <em>Validado em pacientes reais.</em>
+            </h2>
+          </div>
+
+          <div class="allevia__cols">
+            <p>
+              A Allevia Health, em Recife, é a primeira clínica usando o MeuDr.ai
+              em produção. Especializada em dor crônica, neurologia funcional e
+              nutrologia, ela serve como nosso laboratório vivo de produto:
+              cada protocolo, cada interação, cada escalação informa a próxima
+              versão da Clara.
+            </p>
+            <p>
+              Nosso CEO é co-fundador da Allevia. Toda decisão de produto passa
+              por uma clínica que opera com pacientes reais, todo dia — em
+              parceria direta com o time clínico que conduz cada protocolo.
+            </p>
+          </div>
+
+          <div class="allevia__specialties">
+            <div class="spec">
+              <h6>Dor crônica</h6>
+              <p>Tratamento longitudinal com tracking adaptativo de dor e sono.</p>
+            </div>
+            <div class="spec">
+              <h6>Neurologia funcional</h6>
+              <p>Acompanhamento de pacientes em terapias neurológicas complexas.</p>
+            </div>
+            <div class="spec">
+              <h6>Nutrologia</h6>
+              <p>Adesão a protocolos nutricionais e suplementação de longo prazo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 8 — COMPLIANCE
+         ========================================================================= -->
+    <section class="section section--alt" id="compliance" aria-labelledby="compliance-title">
+      <div class="container">
+        <div class="compliance__head">
+          <span class="eyebrow">Conformidade</span>
+          <h2 class="h2" id="compliance-title">
+            Construído dentro do regulatório,<br>
+            <em>não em volta dele.</em>
+          </h2>
+        </div>
+
+        <div class="compliance__grid" data-stagger>
+          <div class="ccol pcard" data-stagger-item>
+            <div class="ccol__title">CFM 2.454/2026</div>
+            <div class="ccol__body">Copiloto clínico supervisionado por médico responsável em cada interação.</div>
+          </div>
+          <div class="ccol pcard" data-stagger-item>
+            <div class="ccol__title">LGPD</div>
+            <div class="ccol__body">Dados sensíveis de saúde tratados conforme o Art. 11. Criptografia em trânsito e repouso.</div>
+          </div>
+          <div class="ccol pcard" data-stagger-item>
+            <div class="ccol__title">Supervisão médica</div>
+            <div class="ccol__body">Médico responsável por cada paciente. A IA nunca diagnostica nem prescreve.</div>
+          </div>
+          <div class="ccol pcard" data-stagger-item>
+            <div class="ccol__title">Auditável</div>
+            <div class="ccol__body">Cada interação registrada, cada escalação rastreável. Audit trail completo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 9 — PARA QUEM
+         ========================================================================= -->
+    <section class="section" aria-labelledby="forwhom-title">
+      <div class="container">
+        <div class="forwhom__head">
+          <span class="eyebrow">Para quem</span>
+          <h2 class="h2" id="forwhom-title">
+            Para quem o MeuDr.ai<br>
+            <em>foi construído.</em>
+          </h2>
+        </div>
+
+        <div class="forwhom__cols">
+          <div class="forwhom__col">
+            <h3>Para você se…</h3>
+            <ul class="forwhom__list">
+              <li>Sua clínica trata pacientes em protocolos de meses ou anos</li>
+              <li>Você acredita que medicina é relacionamento, não transação</li>
+              <li>Seus pacientes pagam premium e esperam um padrão de cuidado à altura</li>
+              <li>Você quer dados clínicos longitudinais, não só prontuário pontual</li>
+              <li>Você quer que sua equipe foque no que é insubstituível</li>
+            </ul>
+          </div>
+
+          <div class="forwhom__col forwhom__col--neg">
+            <h3>Provavelmente não é pra você se…</h3>
+            <ul class="forwhom__list">
+              <li>Sua operação é alta-rotatividade, baixo-ticket</li>
+              <li>Você procura um chatbot de agendamento</li>
+              <li>Você não tem médico responsável disponível para supervisão</li>
+              <li>Sua expectativa é substituir atendimento humano, não potencializar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SEÇÃO 10 — CTA FINAL + FORMULÁRIO
+         ========================================================================= -->
+    <section class="section section--dark ctafinal" id="contato" aria-labelledby="ctafinal-title">
+      <div class="ctafinal__inner ctafinal__inner--with-form">
+        <div class="ctafinal__copy">
+          <span class="eyebrow">Acesso antecipado</span>
+          <h2 class="ctafinal__h2" id="ctafinal-title" data-final-h2>
+            <span class="reveal-line"><span class="reveal-line__inner">A continuidade</span></span>
+            <span class="reveal-line"><span class="reveal-line__inner">é o próximo padrão</span></span>
+            <span class="reveal-line"><span class="reveal-line__inner">da medicina.</span></span>
+          </h2>
+          <p class="ctafinal__sub">
+            Clínicas premium pelo Brasil estão começando agora.
+            Há um número limitado de clínicas piloto neste trimestre.
+          </p>
+          <div class="ctafinal__caption">Resposta em até 24h · Sem compromisso</div>
+        </div>
+
+        <div class="form-card">
+          <span class="form-card__eyebrow">Clínica pioneira</span>
+          <h3 class="form-card__title">Solicitar acesso</h3>
+
+          <form class="form"
+                id="leadForm"
+                action="https://hook.us2.make.com/qv337y34m47qc53fqrp4ix6ys6ytk692"
+                method="POST"
+                novalidate>
+            <div class="field">
+              <label for="lead-nome">Nome <span class="req">*</span></label>
+              <input type="text" id="lead-nome" name="nome" placeholder="Dr. João Silva" required autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="lead-especialidade">Especialidade <span class="req">*</span></label>
+              <input type="text" id="lead-especialidade" name="especialidade" placeholder="Cardiologia" required />
+            </div>
+            <div class="field">
+              <label for="lead-clinica">Nome da clínica <span class="req">*</span></label>
+              <input type="text" id="lead-clinica" name="clinica" placeholder="Clínica São Lucas" required />
+            </div>
+            <div class="field">
+              <label for="lead-whatsapp">WhatsApp <span class="req">*</span></label>
+              <input type="tel" id="lead-whatsapp" name="whatsapp" placeholder="(81) 99999-9999" required autocomplete="tel" />
+            </div>
+
+            <button type="submit" class="btn btn--primary form__submit">
+              Ativar na minha clínica hoje <span aria-hidden="true">→</span>
+            </button>
+
+            <p class="form__legal">
+              Ao enviar, você concorda em ser contatado pelo time MeuDr.ai.
+              Seus dados são tratados conforme a LGPD.
+            </p>
+          </form>
+
+          <div class="form-success" id="formSuccess" hidden>
+            <div class="form-success__icon">✓</div>
+            <h4>Recebemos seu contato.</h4>
+            <p>Vamos retornar em até 24h pelo WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__brand">meudr<i>.ai</i></div>
+
+      <div class="footer__cols">
+        <div class="footer__col">
+          <h6>Plataforma</h6>
+          <ul>
+            <!-- TODO: páginas internas — substituir # quando criadas -->
+            <li><a href="#clara">Como funciona</a></li>
+            <li><a href="#allevia">Para clínicas</a></li>
+            <li><a href="#compliance">Conformidade</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h6>Empresa</h6>
+          <ul>
+            <li><a href="#allevia">Sobre</a></li>
+            <!-- TODO: páginas internas -->
+            <li><a href="#">Para investidores</a></li>
+            <li><a href="#">Carreira</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h6>Contato</h6>
+          <ul>
+            <li><a href="mailto:contato@meudr.ai">contato@meudr.ai</a></li>
+            <!-- TODO: número WhatsApp Business da clínica -->
+            <li><a href="#">WhatsApp: +55 81 ...</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <div>© 2026 MeuDr.ai · Construído em Recife e São Paulo</div>
+        <div class="compliance">CFM 2.454/2026 · LGPD Art. 11</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       SCRIPTS — CDN
+       ========================================================================= -->
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.42/bundled/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       MOTION PREF
+       ========================================================================= */
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* =========================================================================
+       LENIS — SMOOTH SCROLL
+       ========================================================================= */
+    let lenis = null;
+    if (!prefersReducedMotion && typeof Lenis !== 'undefined') {
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    }
+
+    /* GSAP + ScrollTrigger setup */
+    if (typeof gsap !== 'undefined' && gsap.registerPlugin && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      if (lenis) {
+        lenis.on('scroll', ScrollTrigger.update);
+      }
+    }
+
+    /* =========================================================================
+       NAV — toggle scrolled + drawer
+       ========================================================================= */
+    const nav = document.getElementById('nav');
+    const navToggle = document.getElementById('navToggle');
+    const navDrawer = document.getElementById('navDrawer');
+
+    function updateNavOnScroll() {
+      if (window.scrollY > 24) nav.classList.add('nav--scrolled');
+      else nav.classList.remove('nav--scrolled');
+    }
+    window.addEventListener('scroll', updateNavOnScroll, { passive: true });
+    updateNavOnScroll();
+
+    navToggle.addEventListener('click', () => {
+      const isOpen = navDrawer.classList.toggle('is-open');
+      navToggle.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      navDrawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    // Fechar drawer ao clicar em link
+    navDrawer.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navDrawer.classList.remove('is-open');
+        navToggle.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      });
+    });
+
+    /* Smooth scroll para âncoras (com Lenis) */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href');
+        if (id === '#' || id.length < 2) return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        if (lenis) lenis.scrollTo(target, { offset: -60 });
+        else target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    /* =========================================================================
+       HERO REVEAL
+       ========================================================================= */
+    const hero = document.getElementById('hero');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        hero.classList.add('is-revealed');
+        document.querySelectorAll('#heroH1 .reveal-line').forEach((el, i) => {
+          el.classList.add('is-revealed');
+          el.style.transitionDelay = (0.1 + i * 0.08) + 's';
+        });
+      });
+    });
+
+    /* =========================================================================
+       INTERSECTION OBSERVER — fade-in elementos genéricos
+       ========================================================================= */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-shown');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.18, rootMargin: '0px 0px -10% 0px' });
+
+    // Stagger groups (problem cards, compliance cards)
+    document.querySelectorAll('[data-stagger]').forEach(group => {
+      const items = group.querySelectorAll('[data-stagger-item]');
+      const groupIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            items.forEach((item, i) => {
+              setTimeout(() => item.classList.add('is-shown'), i * 130);
+            });
+            groupIO.unobserve(group);
+          }
+        });
+      }, { threshold: 0.18 });
+      groupIO.observe(group);
+    });
+
+    // Clara list (animated as group)
+    const claraList = document.querySelector('[data-clara-list]');
+    if (claraList) {
+      const claraIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            claraList.classList.add('is-shown');
+            claraIO.unobserve(claraList);
+          }
+        });
+      }, { threshold: 0.4 });
+      claraIO.observe(claraList);
+    }
+
+    // CTA final reveal
+    const finalH2 = document.querySelector('[data-final-h2]');
+    if (finalH2) {
+      const finalIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            finalH2.querySelectorAll('.reveal-line').forEach((el, i) => {
+              el.classList.add('is-revealed');
+              el.style.transitionDelay = (i * 0.18) + 's';
+            });
+            finalIO.unobserve(finalH2);
+          }
+        });
+      }, { threshold: 0.4 });
+      finalIO.observe(finalH2);
+    }
+
+    /* =========================================================================
+       MOCKUP: WhatsApp chat loops
+       ========================================================================= */
+
+    // Roteiro do hero: tracking matinal + escalação
+    const heroChatScript = [
+      { type: 'in', sender: 'Clara', text: 'Bom dia, Mariana. Como você dormiu hoje?', time: '07:01' },
+      { type: 'out', text: 'Dormi mal, acordei várias vezes', time: '07:14' },
+      { type: 'in', sender: 'Clara', text: 'Entendi. E a dor agora, de 0 a 10?', time: '07:14' },
+      { type: 'out', text: 'Tá em 7', time: '07:15' },
+      { type: 'typing' },
+      { type: 'in', sender: 'Clara', text: 'Vou registrar e avisar a Dra. Júlia. Você fez o alongamento de manhã?', time: '07:16' },
+      { type: 'doctor', sender: 'Dra. Júlia', text: 'Mariana, sou a Dra. Júlia. Vi seu registro. Vamos antecipar o retorno pra amanhã.', time: '07:18' },
+    ];
+
+    // Roteiro do exame
+    const examChatScript = [
+      { type: 'out', text: '[foto do exame]', isImage: true, time: '14:30' },
+      { type: 'out', text: 'Clara, chegou meu hemograma. Pode dar uma olhada?', time: '14:30' },
+      { type: 'typing' },
+      { type: 'in', sender: 'Clara', text: 'Recebi. Estou analisando seu hemograma…', time: '14:31' },
+      { type: 'in', sender: 'Clara', text: 'Tudo dentro do esperado pro seu protocolo. A ferritina subiu de 18 pra 32 — bom sinal. Vou anexar pra Dra. Júlia revisar.', time: '14:32' },
+    ];
+
+    function buildMessageEl(msg) {
+      if (msg.type === 'typing') {
+        const t = document.createElement('div');
+        t.className = 'wa-typing';
+        t.innerHTML = '<span></span><span></span><span></span>';
+        return t;
+      }
+      const el = document.createElement('div');
+      const cls = msg.type === 'in' ? 'wa-msg--in' : msg.type === 'doctor' ? 'wa-msg--doctor' : 'wa-msg--out';
+      el.className = 'wa-msg ' + cls;
+
+      let html = '';
+      if (msg.sender) {
+        html += '<span class="wa-msg__sender">' + msg.sender + '</span>';
+      }
+      if (msg.isImage) {
+        html += '<span class="wa-msg__image" aria-hidden="true"></span>';
+        html += '<span style="display:block; font-size:12px; color:#52525B;">hemograma_2604.jpg</span>';
+      } else {
+        html += msg.text;
+      }
+      if (msg.time) {
+        html += '<span class="wa-msg__time">' + msg.time;
+        // Checks azuis apenas em mensagens outgoing (do paciente) — virtude do mockup
+        if (msg.type === 'out') {
+          html += ' <svg class="wa-check" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6.5l3 3 6.5-7"/><path d="M6 9.5l3-3M11 6.5l4-4"/></svg>';
+        }
+        html += '</span>';
+      }
+      el.innerHTML = html;
+
+      // Após ~900ms, marcar como lido (checks ficam azuis)
+      if (msg.type === 'out') {
+        setTimeout(() => {
+          const check = el.querySelector('.wa-check');
+          if (check) check.classList.add('is-read');
+        }, 900);
+      }
+      return el;
+    }
+
+    function runChat(container, script, opts) {
+      const dayLabel = container.querySelector('.wa-day');
+      // limpar mensagens existentes (mantendo o day label)
+      Array.from(container.children).forEach(c => {
+        if (c !== dayLabel) container.removeChild(c);
+      });
+
+      let i = 0;
+      const stepDelays = opts.stepDelays || [];
+      const baseDelay = opts.baseDelay || 1100;
+
+      function nextMsg() {
+        if (i >= script.length) {
+          // pausa antes de loopar
+          setTimeout(() => runChat(container, script, opts), opts.loopPause || 3500);
+          return;
+        }
+        const msg = script[i];
+        const el = buildMessageEl(msg);
+        container.appendChild(el);
+
+        // Auto-scroll até o fim — comportamento idêntico ao WhatsApp:
+        // mensagens antigas saem do topo, a nova sempre fica visível embaixo.
+        // Usar 'auto' (sem smooth) pra mensagens em rajada, e smooth quando há tempo.
+        requestAnimationFrame(() => {
+          container.scrollTo({
+            top: container.scrollHeight,
+            behavior: msg.type === 'typing' ? 'auto' : 'smooth'
+          });
+        });
+
+        // animar
+        if (msg.type === 'typing') {
+          el.classList.add('is-shown');
+          // typing dura curto e some
+          setTimeout(() => {
+            el.remove();
+            i++;
+            nextMsg();
+          }, 1400);
+        } else {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => el.classList.add('is-shown'));
+          });
+          const d = stepDelays[i] || baseDelay;
+          i++;
+          setTimeout(nextMsg, d);
+        }
+      }
+
+      // start
+      nextMsg();
+    }
+
+    // Iniciar quando os mockups entram em viewport
+    document.querySelectorAll('[data-chat]').forEach(container => {
+      const which = container.getAttribute('data-chat');
+      const script = which === 'hero' ? heroChatScript : examChatScript;
+      const opts = which === 'hero'
+        ? { baseDelay: 1300, loopPause: 4000 }
+        : { baseDelay: 1500, loopPause: 4000 };
+
+      const startIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            // delay inicial pra terminar a animação de entrada
+            setTimeout(() => runChat(container, script, opts), which === 'hero' ? 1400 : 400);
+            startIO.unobserve(container);
+          }
+        });
+      }, { threshold: 0.3 });
+      startIO.observe(container);
+    });
+
+    /* =========================================================================
+       SECTION 4 — STICKY STORYTELLING (TRÊS MOMENTOS)
+       ========================================================================= */
+    if (!prefersReducedMotion && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && window.innerWidth > 1024) {
+      const pin = document.getElementById('momentsPin');
+      const steps = document.querySelectorAll('.moments__step');
+      const panels = document.querySelectorAll('.moments__panel');
+
+      if (pin) {
+        // Pin a seção; o scroll dentro dela controla o índice ativo
+        ScrollTrigger.create({
+          trigger: pin,
+          start: 'top top',
+          end: '+=200%', // 2 viewports inteiras de scroll
+          pin: true,
+          pinSpacing: true,
+          scrub: 0.5,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            // 0 → 0.33 = momento 0; 0.33 → 0.66 = momento 1; 0.66 → 1 = momento 2
+            let active = 0;
+            if (progress > 0.66) active = 2;
+            else if (progress > 0.33) active = 1;
+
+            steps.forEach((s, i) => {
+              s.classList.toggle('is-active', i === active);
+            });
+            panels.forEach((p, i) => {
+              p.classList.toggle('is-active', i === active);
+            });
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       SECTION 5 — DESENHO PROGRESSIVO DO FLUXO
+       ========================================================================= */
+    if (!prefersReducedMotion) {
+      const flowEl = document.querySelector('[data-flow]');
+      if (flowEl) {
+        const flowIO = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              // animar opacidade dos nós em sequência
+              const lines = flowEl.querySelectorAll('.flow-line');
+              const nodes = flowEl.querySelectorAll('.flow-node, .flow-text, .flow-text--small');
+              nodes.forEach((n, i) => {
+                n.style.opacity = '0';
+                n.style.transition = 'opacity 600ms var(--ease-cinematic)';
+                setTimeout(() => { n.style.opacity = '1'; }, i * 60);
+              });
+              lines.forEach((l, i) => {
+                l.style.opacity = '0';
+                l.style.transition = 'opacity 800ms var(--ease-cinematic)';
+                setTimeout(() => { l.style.opacity = '1'; }, 200 + i * 100);
+              });
+              flowIO.unobserve(flowEl);
+            }
+          });
+        }, { threshold: 0.3 });
+        flowIO.observe(flowEl);
+      }
+    }
+
+    /* =========================================================================
+       SECTION 6 — DASHBOARD SPARKLINES (anim de entrada)
+       ========================================================================= */
+    if (!prefersReducedMotion) {
+      const dashEl = document.querySelector('[data-dashboard]');
+      if (dashEl) {
+        const dashIO = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const paths = dashEl.querySelectorAll('.dash__sparkline path:first-child, .pain-chart__svg path');
+              paths.forEach((p, i) => {
+                try {
+                  const len = p.getTotalLength();
+                  p.style.strokeDasharray = len + ' ' + len;
+                  p.style.strokeDashoffset = len;
+                  p.style.transition = 'stroke-dashoffset 1.6s var(--ease-cinematic)';
+                  setTimeout(() => { p.style.strokeDashoffset = '0'; }, 200 + i * 150);
+                } catch (e) { /* ignorar paths não animáveis */ }
+              });
+              dashIO.unobserve(dashEl);
+            }
+          });
+        }, { threshold: 0.25 });
+        dashIO.observe(dashEl);
+      }
+
+      // Mesma técnica para o gráfico de dor da seção 4
+      const painPath = document.getElementById('painPath');
+      if (painPath) {
+        const painIO = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              try {
+                const len = painPath.getTotalLength();
+                painPath.style.strokeDasharray = len + ' ' + len;
+                painPath.style.strokeDashoffset = len;
+                painPath.style.transition = 'stroke-dashoffset 2s var(--ease-cinematic)';
+                requestAnimationFrame(() => { painPath.style.strokeDashoffset = '0'; });
+              } catch (e) {}
+              painIO.unobserve(painPath);
+            }
+          });
+        }, { threshold: 0.3 });
+        painIO.observe(painPath);
+      }
+    }
+
+    /* =========================================================================
+       Refresh ScrollTrigger após carregamento das fontes (evita pin off)
+       ========================================================================= */
+    if (document.fonts && typeof ScrollTrigger !== 'undefined') {
+      document.fonts.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
+    }
+
+    /* =========================================================================
+       FORM — máscara de WhatsApp + submissão para Make.com webhook
+       ========================================================================= */
+    const leadForm = document.getElementById('leadForm');
+    if (leadForm) {
+
+      // Máscara progressiva: (XX) 99999-9999
+      const waInput = document.getElementById('lead-whatsapp');
+      if (waInput) {
+        waInput.addEventListener('input', (e) => {
+          let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+          let out = '';
+          if (v.length > 0) out = '(' + v.slice(0, 2);
+          if (v.length >= 3) out += ') ' + v.slice(2, 7);
+          if (v.length >= 8) out += '-' + v.slice(7, 11);
+          e.target.value = out;
+        });
+      }
+
+      const submitBtn = leadForm.querySelector('.form__submit');
+      const successEl = document.getElementById('formSuccess');
+
+      leadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Validação nativa
+        if (!leadForm.checkValidity()) {
+          leadForm.reportValidity();
+          return;
+        }
+
+        const originalHTML = submitBtn.innerHTML;
+        submitBtn.innerHTML = 'Enviando...';
+        submitBtn.disabled = true;
+
+        const formData = new FormData(leadForm);
+        // Metadata útil para identificar a origem no Make
+        formData.append('source', 'meudr.ai-landing-v3');
+        formData.append('timestamp', new Date().toISOString());
+        formData.append('user_agent', navigator.userAgent.slice(0, 200));
+
+        try {
+          // mode: 'no-cors' evita problemas de CORS com webhook Make.com
+          // — desvantagem: response é opaca, não conseguimos checar status real.
+          // Vantagem: funciona out-of-the-box sem precisar configurar CORS no Make.
+          await fetch(leadForm.action, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: new URLSearchParams(formData).toString(),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }
+          });
+
+          // Sucesso (assumido — opaque response)
+          leadForm.hidden = true;
+          if (successEl) {
+            successEl.hidden = false;
+            // Scroll suave até o card pra garantir visibilidade
+            if (lenis) lenis.scrollTo(successEl.closest('.form-card'), { offset: -80 });
+            else successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        } catch (err) {
+          console.error('Form submit error:', err);
+          submitBtn.innerHTML = originalHTML;
+          submitBtn.disabled = false;
+          alert('Houve um erro ao enviar. Por favor tente novamente — ou envie email para contato@meudr.ai.');
+        }
+      });
+    }
+
+    /* =========================================================================
+       T1.1 — CONTADORES ANIMADOS NO DASHBOARD
+       ========================================================================= */
+    function animateCounter(el) {
+      const target = parseFloat(el.dataset.counter);
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1500;
+      const start = performance.now();
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        // easeOutCubic
+        const eased = 1 - Math.pow(1 - t, 3);
+        const value = target * eased;
+        el.textContent = value.toFixed(decimals) + suffix;
+        if (t < 1) requestAnimationFrame(tick);
+        else el.textContent = target.toFixed(decimals) + suffix;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    if (!prefersReducedMotion) {
+      document.querySelectorAll('[data-counter]').forEach(el => {
+        const counterIO = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              animateCounter(el);
+              counterIO.unobserve(el);
+            }
+          });
+        }, { threshold: 0.5 });
+        counterIO.observe(el);
+      });
+    } else {
+      document.querySelectorAll('[data-counter]').forEach(el => {
+        const target = parseFloat(el.dataset.counter);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        el.textContent = target.toFixed(decimals) + suffix;
+      });
+    }
+
+    /* =========================================================================
+       T1.5 — POSICIONAR SPARK DOTS NO FIM DAS LINHAS
+       ========================================================================= */
+    function positionSparkDots() {
+      document.querySelectorAll('.spark-dot[data-spark-pos]').forEach(dot => {
+        const widget = dot.closest('.dash__widget');
+        const svg = widget && widget.querySelector('.dash__sparkline');
+        if (!svg) return;
+        const [vx, vy] = dot.dataset.sparkPos.split(',').map(Number);
+        const svgRect = svg.getBoundingClientRect();
+        const widgetRect = widget.getBoundingClientRect();
+        // viewBox é 200x50, preserveAspectRatio="none"
+        const px = (vx / 200) * svgRect.width + (svgRect.left - widgetRect.left);
+        const py = (vy / 50)  * svgRect.height + (svgRect.top - widgetRect.top);
+        dot.style.left = px + 'px';
+        dot.style.top = py + 'px';
+        dot.style.opacity = '1';
+      });
+    }
+    // Posicionar após layout, depois de fontes, e em resize
+    window.addEventListener('load', positionSparkDots);
+    window.addEventListener('resize', positionSparkDots);
+    if (document.fonts) document.fonts.ready.then(positionSparkDots);
+    // Inicialmente esconde até calcular
+    document.querySelectorAll('.spark-dot').forEach(d => d.style.opacity = '0');
+
+    /* =========================================================================
+       T1.2 — MAGNETIC CTA
+       ========================================================================= */
+    if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
+      const magneticBtns = document.querySelectorAll('.btn--primary, .btn--invert');
+      const magnetRadius = 90;
+      const magnetStrength = 0.28;
+
+      magneticBtns.forEach(btn => {
+        let rect;
+        function updateRect() { rect = btn.getBoundingClientRect(); }
+        updateRect();
+        window.addEventListener('resize', updateRect);
+        window.addEventListener('scroll', updateRect, { passive: true });
+
+        btn.addEventListener('mousemove', (e) => {
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = e.clientX - cx;
+          const dy = e.clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < magnetRadius + Math.max(rect.width, rect.height) / 2) {
+            btn.style.transform = `translate(${dx * magnetStrength}px, ${dy * magnetStrength}px)`;
+          }
+        });
+        btn.addEventListener('mouseenter', updateRect);
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = '';
+        });
+      });
+    }
+
+    /* =========================================================================
+       T2.7 — TILT PARALLAX DO iPHONE (somado à tilt base "segurando")
+       ========================================================================= */
+    if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches && window.innerWidth > 1024) {
+      // Base tilt definida no CSS — cursor adiciona delta sutil
+      const BASE_RY = -7; // rotação Y base (mão direita segurando)
+      const BASE_RX = 2.5; // rotação X base (levemente inclinado pra trás)
+      const MAX_DELTA = 4; // máximo ±4° além do base
+
+      document.querySelectorAll('.iphone').forEach(phone => {
+        let rect;
+        function updateRect() { rect = phone.getBoundingClientRect(); }
+        updateRect();
+        window.addEventListener('resize', updateRect);
+        window.addEventListener('scroll', updateRect, { passive: true });
+
+        let raf = null;
+        function onMove(e) {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const range = 700;
+            const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / range));
+            const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / range));
+            const ry = BASE_RY + dx * MAX_DELTA;
+            const rx = BASE_RX - dy * MAX_DELTA;
+            // perspective vai no parent (.iphone-hold), aqui só rotação
+            phone.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+            raf = null;
+          });
+        }
+        function onLeave() {
+          // Volta pra tilt base — limpando o inline style
+          phone.style.transform = '';
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseleave', onLeave);
+      });
+    }
+
+    /* =========================================================================
+       T2.9 — TRANSIÇÃO DE COR SCROLL-DRIVEN (background do <body>)
+       ========================================================================= */
+    if (!prefersReducedMotion) {
+      // Stops: cada par é {at: 0..1, color: "#hex"}
+      // Conforme scroll avança, body background interpola entre eles.
+      const colorStops = [
+        { at: 0.00, color: [250, 250, 247] }, // hero off-white
+        { at: 0.18, color: [242, 241, 236] }, // problema
+        { at: 0.36, color: [248, 246, 240] }, // clara (warm)
+        { at: 0.55, color: [240, 240, 235] }, // moments
+        { at: 0.72, color: [250, 250, 247] }, // dashboard area
+        { at: 0.88, color: [245, 244, 239] }, // compliance/forwhom
+        { at: 1.00, color: [10, 10, 11] },    // CTA final dark
+      ];
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function interpolateColor(scroll) {
+        for (let i = 0; i < colorStops.length - 1; i++) {
+          const a = colorStops[i], b = colorStops[i + 1];
+          if (scroll >= a.at && scroll <= b.at) {
+            const t = (scroll - a.at) / (b.at - a.at);
+            const r = Math.round(lerp(a.color[0], b.color[0], t));
+            const g = Math.round(lerp(a.color[1], b.color[1], t));
+            const bl = Math.round(lerp(a.color[2], b.color[2], t));
+            return `rgb(${r}, ${g}, ${bl})`;
+          }
+        }
+        const last = colorStops[colorStops.length - 1].color;
+        return `rgb(${last[0]}, ${last[1]}, ${last[2]})`;
+      }
+
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const scroll = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+          document.body.style.backgroundColor = interpolateColor(scroll);
+          ticking = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+
+    /* =========================================================================
+       T2.8 — LOG CLÍNICO AO VIVO (terminal com linhas em sequência + loop)
+       ========================================================================= */
+    const termBody = document.getElementById('termBody');
+    if (termBody) {
+      // Cada linha: { time, who, msg, tag, tagType }
+      // who: 'patient' | 'clara' | 'doctor' | 'system'
+      const logScript = [
+        { time: '14:31:52', who: 'patient', name: 'Mariana S.', arrow: '→', target: 'Clara', msg: '"minha dor tá em 8 e tá pulsando"' },
+        { time: '14:31:53', who: 'system',  name: 'Clara', msg: 'classified · intensidade=8 · qualidade=pulsátil', tag: 'NLP', tagType: 'ok' },
+        { time: '14:31:54', who: 'clara',   name: 'Clara', arrow: '→', target: 'Mariana', msg: '"vou avisar a Dra. Júlia agora..."' },
+        { time: '14:31:55', who: 'system',  name: 'engine', msg: 'urgência=alta · cooldown_check=ok', tag: 'escalate', tagType: 'warn' },
+        { time: '14:31:55', who: 'system',  name: 'engine', msg: 'doctor=Dra. Júlia · férias=false', tag: 'route', tagType: 'ok' },
+        { time: '14:31:56', who: 'doctor',  name: 'meta', arrow: '→', target: 'Dra. Júlia', msg: 'push + WhatsApp template' },
+        { time: '14:31:58', who: 'system',  name: 'audit', msg: 'session=m4r1n4-x9k2 created · TTL=24h', tag: 'CFM', tagType: 'ok' },
+        { time: '14:32:11', who: 'doctor',  name: 'Dra. Júlia', arrow: '→', target: 'session', msg: 'joined chat.meudr.ai/c/m4r1n4-x9k2' },
+        { time: '14:32:14', who: 'doctor',  name: 'Dra. Júlia', arrow: '→', target: 'Mariana', msg: '"Mariana, vamos antecipar o retorno"' },
+        { time: '14:32:15', who: 'system',  name: 'audit', msg: 'human-in-loop=true · IA=monitor', tag: 'audit', tagType: 'ok' },
+      ];
+
+      function classFor(who) {
+        return 'term-actor--' + who;
+      }
+
+      function buildLine(entry) {
+        const el = document.createElement('div');
+        el.className = 'term-line';
+        let html = '';
+        html += '<span class="term-time">[' + entry.time + ']</span>';
+        html += '<span class="' + classFor(entry.who) + '">' + entry.name + '</span>';
+        if (entry.arrow) {
+          html += '<span class="term-arrow">' + entry.arrow + '</span>';
+          html += '<span class="' + classFor(entry.who === 'patient' ? 'clara' : entry.who === 'clara' ? 'patient' : 'system') + '">' + entry.target + '</span>';
+        }
+        html += ' <span class="term-msg">' + entry.msg + '</span>';
+        if (entry.tag) {
+          html += '<span class="term-tag term-tag--' + (entry.tagType || 'ok') + '">' + entry.tag + '</span>';
+        }
+        el.innerHTML = html;
+        return el;
+      }
+
+      function runLog() {
+        // Limpar
+        termBody.innerHTML = '';
+        let i = 0;
+
+        function nextLine() {
+          if (i >= logScript.length) {
+            // pausa antes de loopar
+            setTimeout(runLog, 4500);
+            return;
+          }
+          const line = buildLine(logScript[i]);
+          termBody.appendChild(line);
+
+          // Auto-scroll dentro do terminal se estourar
+          if (termBody.scrollHeight > termBody.clientHeight) {
+            termBody.scrollTop = termBody.scrollHeight;
+          }
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => line.classList.add('is-shown'));
+          });
+
+          // Delay variável para parecer "respiração natural" do sistema
+          const delays = [600, 700, 900, 600, 600, 800, 1200, 2400, 900, 700];
+          const d = delays[i] || 700;
+          i++;
+          setTimeout(nextLine, d);
+        }
+
+        nextLine();
+      }
+
+      // Iniciar quando entra em viewport
+      const termIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            if (!prefersReducedMotion) {
+              runLog();
+            } else {
+              // Render estático completo
+              logScript.forEach(entry => {
+                const line = buildLine(entry);
+                line.classList.add('is-shown');
+                termBody.appendChild(line);
+              });
+            }
+            termIO.unobserve(termBody);
+          }
+        });
+      }, { threshold: 0.25 });
+      termIO.observe(termBody);
+    }
+
+  </script>
+</body>
+</html>

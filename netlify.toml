@@ -1,0 +1,25 @@
+# Netlify config pro meudr.ai
+[build]
+  publish = "."
+
+# Security headers básicos
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Cache agressivo pro HTML principal (revalidação)
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Redirect legado /portal → plataforma.meudr.ai (caso alguém acesse errado)
+[[redirects]]
+  from = "/portal"
+  to = "https://plataforma.meudr.ai"
+  status = 301
+  force = true
